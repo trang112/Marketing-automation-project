@@ -1,0 +1,31 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+credentials/
+keys/
+*.pem
+
+# API response samples (meta_insights.json contains an access token in paging.next)
+meta_accounts.json
+meta_insights.json
+tiktok_accounts.json
+tiktok_sample.json
+google_sample.json
+
+# Local data, and files the extract tasks write (data/ads/)
+data/
+
+# Generated at run time
+logs/
+config/airflow.cfg
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Personal machine
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.idea/

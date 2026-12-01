@@ -1,0 +1,20 @@
+[
+  {"name": "report_date",    "type": "DATE",      "mode": "REQUIRED", "description": "Day of the numbers (UTC)"},
+  {"name": "platform",       "type": "STRING",    "mode": "REQUIRED", "description": "meta / tiktok / google"},
+  {"name": "account_id",     "type": "STRING",    "mode": "REQUIRED", "description": "Ad account id, no prefix"},
+  {"name": "account_name",   "type": "STRING",    "mode": "NULLABLE", "description": "Ad account name"},
+  {"name": "campaign_id",    "type": "STRING",    "mode": "REQUIRED", "description": "Campaign id"},
+  {"name": "campaign_name",  "type": "STRING",    "mode": "NULLABLE", "description": "Campaign name"},
+  {"name": "adset_id",       "type": "STRING",    "mode": "REQUIRED", "description": "Ad set (Meta) / ad group (TikTok, Google) id"},
+  {"name": "adset_name",     "type": "STRING",    "mode": "NULLABLE", "description": "Ad set / ad group name"},
+  {"name": "ad_id",          "type": "STRING",    "mode": "REQUIRED", "description": "Ad id"},
+  {"name": "ad_name",        "type": "STRING",    "mode": "NULLABLE", "description": "Ad name"},
+  {"name": "country_code",   "type": "STRING",    "mode": "REQUIRED", "description": "ISO country code, e.g. US"},
+  {"name": "spend",          "type": "NUMERIC",   "mode": "NULLABLE", "description": "Spend in USD, 2 decimals"},
+  {"name": "impressions",    "type": "INTEGER",   "mode": "NULLABLE", "description": "Impressions"},
+  {"name": "clicks",         "type": "INTEGER",   "mode": "NULLABLE", "description": "Clicks"},
+  {"name": "install",        "type": "INTEGER",   "mode": "NULLABLE", "description": "App installs"},
+  {"name": "purchase",       "type": "INTEGER",   "mode": "NULLABLE", "description": "In-app purchases"},
+  {"name": "purchase_value", "type": "NUMERIC",   "mode": "NULLABLE", "description": "Purchase value in USD, 2 decimals"},
+  {"name": "extracted_at",   "type": "TIMESTAMP", "mode": "REQUIRED", "description": "When the API was called (UTC)"}
+]

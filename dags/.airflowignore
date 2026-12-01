@@ -1,0 +1,7 @@
+# Packages the DAG files import; no DAG is defined in them.
+extract_ads/
+load/
+sql/
+user_behavior/
+notify/
+common/

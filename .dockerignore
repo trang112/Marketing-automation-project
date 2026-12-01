@@ -1,0 +1,4 @@
+# The image needs only requirements.txt. Everything else stays out of the build context,
+# .env and credentials/ above all, so they never reach the image.
+*
+!requirements.txt

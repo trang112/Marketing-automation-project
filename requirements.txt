@@ -1,0 +1,8 @@
+# Libraries used by dags/. Versions come from Airflow 3.3.2's constraints file (see Dockerfile);
+# all of them already ship with the apache/airflow image.
+apache-airflow-providers-google
+google-cloud-bigquery
+pandas
+pyarrow
+python-dotenv
+requests
