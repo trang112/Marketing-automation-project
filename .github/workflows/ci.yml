@@ -1,0 +1,52 @@
+name: CI
+
+# Checks every change before it reaches main. No secret is needed: the checks never call an API
+# or BigQuery.
+on:
+  pull_request:
+    branches: [main]          # every PR into main (and every new push to that PR)
+  workflow_call:              # cd.yml runs these checks first, then deploys
+  workflow_dispatch:          # "Run workflow" button
+
+jobs:
+  no-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No secret file is tracked
+        run: |
+          files=$(git ls-files | grep -E '(^|/)\.env$|(^|/)\.env\.[^e]|^credentials/|^keys/|\.pem$|_sample\.json$|meta_accounts\.json|meta_insights\.json|tiktok_accounts\.json' || true)
+          if [ -n "$files" ]; then
+            echo "These files must not be in git (see .gitignore):"
+            echo "$files"
+            exit 1
+          fi
+          echo "OK: no secret file tracked"
+
+      - name: No token or webhook in the code
+        run: |
+          # Discord webhook, service account key, Google OAuth token, Meta token, token=<long value>
+          pattern='discord(app)?\.com/api/webhooks/[0-9]|"private_key"|ya29\.[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{30,}|(access_token|developer_token)["'"'"']?\s*[:=]\s*["'"'"']?[A-Za-z0-9._-]{16,}'
+          if git grep -nIiE "$pattern"; then
+            echo "Possible secret found above: move it to .env"
+            exit 1
+          fi
+          echo "OK: no token found"
+
+  dags:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same image as the VM (Dockerfile + requirements.txt), so a library missing here is missing there too
+      - name: Build the Airflow image
+        run: docker build -t big-project-2-airflow:ci .
+
+      - name: DAG files import, expected DAGs exist
+        run: |
+          docker run --rm \
+            -v "$PWD:/opt/big_project_2:ro" \
+            -e AIRFLOW__CORE__LOAD_EXAMPLES=false \
+            --entrypoint python \
+            big-project-2-airflow:ci /opt/big_project_2/ci/check_dags.py
