@@ -5,7 +5,8 @@ Meta, TikTok and Google Ads numbers per ad, per day, per country -> BigQuery
 `bronze.ads_<platform>_YYYYMMDD`, every day at 06:00 (Vietnam time).
 
 ```
-resolve_run_date -> extract_<platform> -> load_<platform> (x 3 platforms) -> check_rows -> notify_done
+resolve_run_date -> extract_<platform> -> load_<platform> (x 3 platforms) -> check_rows
+    -> silver_ads -> gold_ads -> notify_done
 ```
 
 - **resolve_run_date**: the days of this run, per platform (each platform has its own latest
@@ -15,7 +16,13 @@ resolve_run_date -> extract_<platform> -> load_<platform> (x 3 platforms) -> che
   API returned 0 rows or the columns differ from the schema.
 - **check_rows**: every day of the run: rows the API returned against rows in BigQuery.
   Runs when every load passed; red on any difference.
-- **notify_done**: only after check_rows passes: rows and days per platform -> Discord.
+- **silver_ads**: `sql/silver_ads_stag_unified.sql`: every bronze ads table -> one table
+  `silver.ads_stag_unified` (like pd.concat), assignment column names. Red on duplicated keys.
+- **gold_ads**: `sql/gold_ads_by_level.sql`: silver -> `gold.fact_campaign` / `fact_adset` /
+  `fact_ad` (one row per entity per day). Red when a table's spend_usd or impressions differ
+  from silver.
+- **notify_done**: only after gold_ads passes -> Discord: bronze rows and days per platform,
+  silver rows and duplicated keys, gold totals against silver.
   A task that fails for good (retries spent) posts its own error to Discord (alert_failure).
 
 **Trigger by hand**: `run_date_from` / `run_date_to` (YYYY-MM-DD, both or neither) for a
@@ -41,8 +48,9 @@ from extract_ads.common import date_range  # noqa: E402
 from load.load import PROJECT_ID, load_df, run_sql  # noqa: E402
 from notify.discord import alert_failure, report_done  # noqa: E402
 
-DAG_ID = "ads_combined_ingest"
+DAG_ID = "ads_combined_ingest_transform"
 DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
+SQL_DIR = DAGS / "sql"
 
 # platform -> function that returns its DataFrame (columns = schemas/ads_bronze.json)
 EXTRACTIONS = {
@@ -56,7 +64,7 @@ with DAG(
     description="Meta + TikTok + Google Ads per day -> bronze.ads_<platform>_YYYYMMDD",
     start_date=pendulum.datetime(2026, 11, 29, tz="Asia/Ho_Chi_Minh"),
     schedule="0 6 * * *",        # 06:00 Vietnam time, every day
-    catchup=False,
+    catchup=False,               # keep the last run only, no backfill by default
     max_active_runs=1,           # the next run waits for this one
     default_args={
         "owner": "big_project_2",
@@ -138,15 +146,59 @@ with DAG(
         return checked
 
     @task
-    def notify_done(checked):
-        """Runs only when check_rows passed: its counts per platform -> Discord."""
-        report_done(DAG_ID, checked)
+    def silver_ads():
+        """bronze.ads_* -> silver.ads_stag_unified (concat + duplicated-key check).
+        -> {"meta": {"rows": 4054, "duplicated_keys": 0}, "tiktok": {...}, "google": {...}}
+        """
+        sql = (SQL_DIR / "silver_ads_stag_unified.sql").read_text()
+        job = run_sql(sql, labels={"dag": DAG_ID, "task": "silver_ads"})
+        silver = {}
+        for r in job.result():          # the script's last SELECT: one row per platform
+            print(dict(r))
+            silver[r["platform"]] = {"rows": r["rows_"], "duplicated_keys": r["duplicated_keys"]}
+            silver["since"] = r["since"]
+            silver["until"] = r["until"]
+        return silver
 
-    # resolve_run_date >> extract_<platform> >> load_<platform> (x3) >> check_rows >> notify_done
-    # Passing one task's result to the next sets the order, so no `>>` is needed.
+    @task
+    def gold_ads():
+        """silver -> gold.fact_campaign / fact_adset / fact_ad (+ totals check against silver)."""
+        sql = (SQL_DIR / "gold_ads_by_level.sql").read_text()
+        job = run_sql(sql, labels={"dag": DAG_ID, "task": "gold_ads"})
+        gold = {}
+        for r in job.result():          # the script's last SELECT: one row per table
+            print(dict(r))
+            gold[r["table_name"]] = {"rows": r["rows_"], "spend_usd": str(r["spend_usd"]),  # Decimal -> str: exact
+                                     "impressions": r["impressions"]}
+        return gold
+
+    @task
+    def notify_done(checked, silver, gold):
+        """Runs only when gold_ads passed -> Discord: check_rows' counts per platform, then
+        silver's rows and duplicated keys, then each gold table's totals against silver."""
+        rows = sum(s["rows"] for s in silver.values())
+        dups = sum(s["duplicated_keys"] for s in silver.values())
+        lines = [f"Silver ads_stag_unified: {rows:,} rows, duplicated keys: {dups}, since {silver['since']} -> until {silver['until']}",
+                 "Gold vs silver (spend_usd / impressions):"]
+        s = gold["silver.ads_stag_unified"]
+        for table, g in gold.items():
+            if table.startswith("gold."):
+                same = g["spend_usd"] == s["spend_usd"] and g["impressions"] == s["impressions"]
+                lines.append(f"- {table}: {g['rows']:,} rows, {g['spend_usd']} USD / "
+                             f"{g['impressions']:,} impressions -> {'= silver' if same else 'DIFFERENT from silver'}")
+        report_done(DAG_ID, checked, lines)
+
+    # resolve_run_date >> extract_<platform> >> load_<platform> (x3) >> check_rows
+    #     >> silver_ads >> gold_ads >> notify_done
+    # Passing one task's result to the next sets the order. silver_ads and gold_ads take no
+    # result, so their order is set with `>>`.
     run_dates = resolve_run_date()
     loaded = []
     for platform in EXTRACTIONS:
         df = extract_data.override(task_id=f"extract_{platform}")(platform, run_dates)
         loaded.append(load_data.override(task_id=f"load_{platform}")(platform, df))
-    notify_done(check_rows(loaded, run_dates))
+    checked = check_rows(loaded, run_dates)
+    silver = silver_ads()
+    gold = gold_ads()
+    checked >> silver >> gold
+    notify_done(checked, silver, gold)

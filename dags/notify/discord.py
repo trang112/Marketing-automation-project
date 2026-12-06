@@ -2,7 +2,8 @@
 
 - send_discord(message): post 1 message to the channel of DISCORD_WEBHOOKS (.env).
 - alert_failure(context): on_failure_callback -> ":x: <dag> / <task> failed" + the error.
-- report_done(dag_id, checked): ":white_check_mark: <dag> done" + check_rows' rows and days per platform.
+- report_done(dag_id, checked, extra): ":white_check_mark: <dag> done" + check_rows' rows and days per
+  platform + any extra lines (e.g. silver / gold checks).
 
 A Discord error never fails the task: it is only printed in the task log.
 """
@@ -33,13 +34,15 @@ def alert_failure(context):
     send_discord(f":x: {ti.dag_id} / {ti.task_id} failed\n{context.get('exception')}")
 
 
-def report_done(dag_id, checked):
+def report_done(dag_id, checked, extra=None):
     """Message when a DAG finishes, built from check_rows' result:
     {"meta": {"rows": 577, "days": 1, "since": "2026-11-28", "until": "2026-11-28"}, ...}
+    extra: more lines added at the end (list of strings), e.g. the silver / gold checks.
     """
     lines = [f":white_check_mark: {dag_id} done (check_rows OK: BigQuery = API)"]
     for platform, c in checked.items():
         lines.append(f"- {platform}: {c['rows']} rows, {c['days']} days ({c['since']} -> {c['until']})")
+    lines += extra or []
     send_discord("\n".join(lines))
 
 
