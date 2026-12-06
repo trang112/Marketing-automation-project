@@ -28,7 +28,8 @@ jobs:
         run: |
           # Discord webhook, service account key, Google OAuth token, Meta token, token=<long value>
           pattern='discord(app)?\.com/api/webhooks/[0-9]|"private_key"|ya29\.[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{30,}|(access_token|developer_token)["'"'"']?\s*[:=]\s*["'"'"']?[A-Za-z0-9._-]{16,}'
-          if git grep -nIiE "$pattern"; then
+          # ci.yml itself is skipped: it holds the pattern, not a secret
+          if git grep -nIiE "$pattern" -- . ':!.github/workflows/ci.yml'; then
             echo "Possible secret found above: move it to .env"
             exit 1
           fi
