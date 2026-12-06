@@ -1,0 +1,35 @@
+name: CD
+
+on:
+  push:
+    branches: [main]          # runs after a PR is merged into main
+  workflow_dispatch:          # "Run workflow" button
+
+# Never 2 deploys at the same time; a new push waits for the running deploy
+concurrency:
+  group: deploy-vm
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml     # same checks as the PR; deploy only if they pass
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/Marketing-automation-project
+            git checkout main
+            git pull --ff-only origin main
+            docker compose up -d --build --remove-orphans
+            docker image prune -f
+            docker compose ps
+            # The new code parses on the VM too (with the VM's own .env)
+            docker compose exec -T airflow-scheduler python /opt/big_project_2/ci/check_dags.py

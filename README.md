@@ -75,6 +75,10 @@ big_project_2/
 │   │   ├── silver_firebase_flat_event.sql # bronze GA4 -> flat_event for 1 day
 │   │   └── candycrushsaga_event_table.json# gold events and the columns of each table
 │   └── .airflowignore                     # helper code folders, no DAG in them
+├── .github/workflows/
+│   ├── ci.yml                             # PR into main: no secret in git, image builds, DAGs import
+│   └── cd.yml                             # merge into main: CI again, then deploy to the VM over SSH
+├── ci/check_dags.py                       # DAG check used by CI and after each deploy
 ├── docs/PLAN.md                           # design plan per assignment level
 ├── Big Project 2 _ Solution.ipynb         # instructor's walkthrough notebook (3 Ads APIs)
 ├── Dockerfile                             # apache/airflow:3.3.2 + requirements.txt
@@ -200,14 +204,42 @@ cd dags && python3 -m extract_ads.ads_meta                                      
 cd dags && python3 -m notify.discord                                               # send a test Discord message
 ```
 
-## 8. Security
+## 8. CI/CD (GitHub Actions)
+
+```
+feature branch ── PR into main ──> CI ──(review, Rebase and merge)──> main ──> CD: CI again ──> deploy to VM
+```
+
+**CI** ([ci.yml](.github/workflows/ci.yml)) runs on every PR into `main` and needs no secret:
+
+| Job | Fails when |
+|---|---|
+| `no-secrets` | `.env`, `credentials/`, `keys/`, `*.pem` or an API sample JSON is tracked, or the code holds a Discord webhook URL, a service account key or a hard-coded token |
+| `dags` | The image does not build from `Dockerfile` + `requirements.txt`, a DAG file fails to import, a DAG is missing or unexpected, its schedule changed, `catchup` is on, or it has no Discord failure alert ([check_dags.py](ci/check_dags.py)) |
+
+**CD** ([cd.yml](.github/workflows/cd.yml)) runs on every push to `main` (or the *Run workflow* button). It runs CI first, then SSHes into the VM:
+
+```bash
+cd ~/Marketing-automation-project
+git checkout main && git pull --ff-only origin main
+docker compose up -d --build --remove-orphans    # recreates only containers whose image or config changed
+docker image prune -f                            # old images would fill the 30 GB disk
+docker compose ps
+docker compose exec -T airflow-scheduler python /opt/big_project_2/ci/check_dags.py
+```
+
+`dags/` is mounted into the containers, so a change to DAG code only needs `git pull`: no container restarts and running tasks keep going. A change to `Dockerfile`, `requirements.txt` or `docker-compose.yml` recreates the Airflow containers and stops running tasks, so merge those outside 06:00–08:30 (Vietnam time).
+
+**Repository secrets** (Settings > Secrets and variables > Actions): `VM_HOST` (the VM's static IP), `VM_USER` (the VM's Linux user), `VM_SSH_KEY` (private key of a key pair used only for deploys; its public key is in the VM's `~/.ssh/authorized_keys`). `.env` and `credentials/` are never sent by CI/CD: they stay on the VM.
+
+## 9. Security
 
 - **Never commit** `.env`, `credentials/`, keys or tokens. They are in `.gitignore`, together with the API sample JSON files (`meta_insights.json` holds a real token in `paging.next`).
 - The code **never prints a token's value**, only its length, e.g. `META_ACCESS_TOKEN: OK (with 48 characters)`.
 - The Discord webhook is a secret too; it lives only in `.env`.
 - **No table is ever written to the instructor's project.** The source project is read only.
 
-## 9. BigQuery cost
+## 10. BigQuery cost
 
 Every query carries the labels `dag` and `task`, so cost per DAG can be looked up in `INFORMATION_SCHEMA.JOBS`. Estimate per run:
 
@@ -218,7 +250,7 @@ Every query carries the labels `dag` and `task`, so cost per DAG can be looked u
 
 About 100 GB per month in total, inside the 1 TB free tier.
 
-## 10. Known limitations
+## 11. Known limitations
 
 - **GA4 only has Candy Crush Saga, and only United States users.** Any analysis joining ads with GA4 applies to this game only.
 - **GA4 campaign names** (`GA_CandyCrushSaga_...`, `FB_CandyCrushSaga_...`) **do not match** the Ads API campaign names (`BBS_...`). ROAS D7 can therefore be joined by install date only, not by campaign.
