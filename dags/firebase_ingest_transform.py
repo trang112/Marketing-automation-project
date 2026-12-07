@@ -23,7 +23,7 @@ resolve_run_date -> extract_events -> check_rows -> silver_flat_event -> gold_ev
   list, 25 events) and day, with that event's columns (add an event there to get its table, past
   days included).
   Red when a table's rows differ from that event's rows in silver.
-- **notify_done**: only after gold passes: bronze, silver and gold counts -> Discord. A task that
+- **notify_done**: only after gold passes: bronze, silver and gold totals -> Discord. A task that
   fails for good posts its own error to Discord (alert_failure).
 
 **Trigger by hand**: `run_date_from` / `run_date_to` (YYYY-MM-DD, both or neither): copy exactly
@@ -242,9 +242,10 @@ with DAG(
 
     @task
     def notify_done(checked, silver, gold):
-        """Runs only when gold passed -> Discord: bronze (check_rows), silver and gold counts."""
+        """Runs only when gold passed -> Discord: bronze (check_rows), silver and gold totals.
+        Rows per event and day are in gold_event_tables' log."""
         lines = [f"Silver flat_event: {len(silver['days'])} days, {silver['rows']:,} rows (= bronze)",
-                 "Gold (rows = silver): " + ", ".join(f"event_{n} {r:,}" for n, r in gold.items())]
+                 f"Gold: {len(gold)} event tables, {sum(gold.values()):,} rows (each event = silver)"]
         report_done(DAG_ID, checked, lines)
 
     # resolve_run_date >> extract_events >> check_rows >> silver_flat_event >> gold_event_tables >> notify_done
