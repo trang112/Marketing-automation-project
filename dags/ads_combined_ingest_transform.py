@@ -19,7 +19,7 @@ resolve_run_date -> extract_<platform> -> load_<platform> (x 3 platforms) -> che
 - **silver_ads**: `sql/silver_ads_stag_unified.sql`: every bronze ads table -> one table
   `silver.ads_stag_unified` (like pd.concat), assignment column names. Red on duplicated keys.
 - **gold_ads**: `sql/gold_ads_by_level.sql`: silver -> `gold.fact_campaign` / `fact_adset` /
-  `fact_ad` (one row per entity per day). Red when a table's spend_usd or impressions differ
+  `fact_ad` (one row per entity per day per country). Red when a table's spend_usd or impressions differ
   from silver.
 - **notify_done**: only after gold_ads passes -> Discord: bronze rows and days per platform,
   silver rows and duplicated keys, gold totals against silver.

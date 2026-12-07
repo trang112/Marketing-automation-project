@@ -50,7 +50,7 @@ The gold tables answer marketing questions: daily ad spend, performance of each 
 |---|---|---|
 | **bronze**: raw data | `ads_meta_*`, `ads_tiktok_*`, `ads_google_*`: one table per day, schema [ads_bronze.json](dags/schemas/ads_bronze.json) | `events_intraday_*`: an as-is copy of GA4 (nested), plus `extracted_at` |
 | **silver**: clean, flat | `ads_stag_unified`: the 3 platforms in one table, assignment column names (`spend_usd`, `installs`, ...), partitioned by `report_date` | `flat_event_*`: 1 row = 1 event, every parameter as a column `<event>_<key>` |
-| **gold**: ready for analysis | `fact_campaign`, `fact_adset`, `fact_ad`: 1 row = 1 entity × 1 day (all countries summed) | `event_<name>_*`: one table per event, only that event's columns, short column names |
+| **gold**: ready for analysis | `fact_campaign`, `fact_adset`, `fact_ad`: 1 row = 1 entity × 1 day × 1 country (`fact_ad` has the same grain as silver) | `event_<name>_*`: one table per event, only that event's columns, short column names |
 
 ## 3. Folder structure
 
