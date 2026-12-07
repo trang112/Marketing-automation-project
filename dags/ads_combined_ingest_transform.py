@@ -148,16 +148,17 @@ with DAG(
     @task
     def silver_ads():
         """bronze.ads_* -> silver.ads_stag_unified (concat + duplicated-key check).
-        -> {"meta": {"rows": 4054, "duplicated_keys": 0}, "tiktok": {...}, "google": {...}}
+        -> {"meta": {"rows": 4054, "duplicated_keys": 0, "since": "2026-11-23", "until": "2026-12-02"},
+            "tiktok": {...}, "google": {...}}
+        Only platforms as keys: notify_done loops over every value.
         """
         sql = (SQL_DIR / "silver_ads_stag_unified.sql").read_text()
         job = run_sql(sql, labels={"dag": DAG_ID, "task": "silver_ads"})
         silver = {}
         for r in job.result():          # the script's last SELECT: one row per platform
             print(dict(r))
-            silver[r["platform"]] = {"rows": r["rows_"], "duplicated_keys": r["duplicated_keys"]}
-            silver["since"] = r["since"]
-            silver["until"] = r["until"]
+            silver[r["platform"]] = {"rows": r["rows_"], "duplicated_keys": r["duplicated_keys"],
+                                     "since": str(r["since"]), "until": str(r["until"])}  # date -> 'YYYY-MM-DD'
         return silver
 
     @task
@@ -178,7 +179,9 @@ with DAG(
         silver's rows and duplicated keys, then each gold table's totals against silver."""
         rows = sum(s["rows"] for s in silver.values())
         dups = sum(s["duplicated_keys"] for s in silver.values())
-        lines = [f"Silver ads_stag_unified: {rows:,} rows, duplicated keys: {dups}, since {silver['since']} -> until {silver['until']}",
+        since = min(s["since"] for s in silver.values())     # 'YYYY-MM-DD' strings sort like dates
+        until = max(s["until"] for s in silver.values())
+        lines = [f"Silver ads_stag_unified: {rows:,} rows, duplicated keys: {dups}, since {since} -> until {until}",
                  "Gold vs silver (spend_usd / impressions):"]
         s = gold["silver.ads_stag_unified"]
         for table, g in gold.items():
