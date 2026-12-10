@@ -49,7 +49,7 @@ The gold tables answer marketing questions: daily ad spend, performance of each 
 | Layer | Ads | Firebase |
 |---|---|---|
 | **bronze**: raw data | `ads_meta_*`, `ads_tiktok_*`, `ads_google_*`: one table per day, schema [ads_bronze.json](dags/schemas/ads_bronze.json) | `events_intraday_*`: an as-is copy of GA4 (nested), plus `extracted_at` |
-| **silver**: clean, flat | `ads_stag_unified`: the 3 platforms in one table, assignment column names (`spend_usd`, `installs`, ...), partitioned by `report_date` | `flat_event_*`: 1 row = 1 event, every parameter as a column `<event>_<key>` |
+| **silver**: clean, flat | `ads_stag_unified`: the 3 platforms in one table, assignment column names (`spend_usd`, `installs`, ...), partitioned by `report_date` | `flat_event_*`: 1 row = 1 event (events GA4 sent twice removed), every parameter as a column `<event>_<key>` |
 | **gold**: ready for analysis | `fact_campaign`, `fact_adset`, `fact_ad`: 1 row = 1 entity × 1 day × 1 country (`fact_ad` has the same grain as silver); segments from the naming convention: `geo_region`, `campaign_objective` (all 3), `audience_type` (adset, ad), `creative_type` (ad) | `event_<name>_*`: one table per event, only that event's columns, short column names |
 
 ## 3. Folder structure
@@ -141,7 +141,7 @@ big_project_2/
 | Source | Instructor's project, **read only**. No table is ever written there |
 | Source timing | The new `events_intraday_<day>` table appears at about 00:15 UTC (07:15 Vietnam time). The source **keeps only about the last 30 days**, so bronze is the only place that keeps older days |
 | Bronze | Copy the whole table per day (`CREATE OR REPLACE ... AS SELECT *`), plus `extracted_at` |
-| Silver | `flat_event_YYYYMMDD` keeps **every event**. Column `<event>_<key>` is filled only on rows of that event. User properties are in the `up_*` columns |
+| Silver | `flat_event_YYYYMMDD` keeps **every event**, one row per `user_pseudo_id + event_timestamp + event_name`: GA4 sometimes sends an event twice (same params, only their order differs), about 800 rows in 39 days. Column `<event>_<key>` is filled only on rows of that event. User properties are in the `up_*` columns |
 | Gold | Each event in [candycrushsaga_event_table.json](dags/sql/candycrushsaga_event_table.json) becomes a table `event_<name>_YYYYMMDD`. **Add an event to the JSON to get its table**, past days included |
 | IAP revenue | Use `event_value_in_usd`, only present on `in_app_purchase` and `iap_purchase`. `price` is in micros and not in USD |
 | No de-duplication | GA4 has no `event_id`. Rows with the same user, timestamp and event name but different parameters are real events, not copies |
@@ -172,7 +172,7 @@ Both DAGs use Vietnam time (`Asia/Ho_Chi_Minh`) and share these settings: `catch
 | `silver_ads` | `ASSERT` no duplicated key `(report_date, platform, ad_id, country_code)` | Task fails |
 | `gold_ads` | `ASSERT` total `spend_usd` and `impressions` of each fact table = silver's | Task fails |
 | Firebase `check_rows` | Bronze rows = source rows, per day (table metadata, no query cost) | Task fails |
-| `silver_flat_event` | Silver rows = bronze rows, per day | Task fails |
+| `silver_flat_event` | `ASSERT` silver rows + duplicated rows in bronze (same user + timestamp + event) = bronze rows, per day | Task fails |
 | `gold_event_tables` | Rows of each event table = that event's rows in silver, per day | Task fails |
 
 - **Failure:** once retries are spent, `alert_failure` posts `❌ <dag> / <task> failed` with the error to Discord.

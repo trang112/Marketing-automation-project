@@ -17,8 +17,10 @@ resolve_run_date -> extract_events -> check_rows -> silver_flat_event -> gold_ev
 - **check_rows**: rows per day, source table against bronze table (table metadata, no query
   cost). Red on any difference.
 - **silver_flat_event**: `sql/silver_firebase_flat_event.sql` per day: 1 row = 1 event, every
-  param as a column `<event>_<key>` (same as Lab_2's flat_event). Days = this run's days + bronze
-  days not yet in silver. Red when silver's rows differ from bronze's.
+  param as a column `<event>_<key>` (same as Lab_2's flat_event), one row per user_pseudo_id +
+  event_timestamp + event_name (GA4 sometimes sends an event twice). Days = this run's days +
+  bronze days not yet in silver. Red (ASSERT in the SQL) when silver's rows + bronze's duplicated
+  rows differ from bronze's rows.
 - **gold_event_tables**: one table per event of `sql/candycrushsaga_event_table.json` (Lab_2's
   list, 25 events) and day, with that event's columns (add an event there to get its table, past
   days included).
@@ -160,9 +162,10 @@ with DAG(
 
     @task
     def silver_flat_event(days):
-        """bronze.events_intraday_<day> -> silver.flat_event_<day>, then rows silver = rows bronze.
+        """bronze.events_intraday_<day> -> silver.flat_event_<day> (one row per user + timestamp + event).
+        The SQL's ASSERT checks rows silver + duplicated rows in bronze = rows bronze (red otherwise).
         Days = this run's days + bronze days not yet in silver (first run: all of bronze).
-        -> {"days": ["20261125", ...], "rows": 378000}
+        -> {"days": ["20261125", ...], "rows": 378000, "bronze_rows": 378110, "duplicates": 110}
         """
         client = get_client()
         client.create_dataset(f"{PROJECT_ID}.silver", exists_ok=True)
@@ -173,20 +176,18 @@ with DAG(
         print(f"silver: {len(days)} days of this run + {len(missing)} missing in silver -> {len(todo)} days")
 
         sql = SILVER_SQL.read_text()
-        total, mismatched = 0, []
-        print(f"{'day':<12}{'bronze rows':>12}{'silver rows':>13}  result")
+        total, total_bronze, total_dups = 0, 0, 0
+        print(f"{'day':<12}{'bronze rows':>12}{'duplicates':>12}{'silver rows':>13}")
         for day in todo:
-            run_sql(sql.replace("{day}", day), labels={"dag": DAG_ID, "task": "silver_flat_event"})
-            bronze_rows = client.get_table(f"{PROJECT_ID}.bronze.{PREFIX}{day}").num_rows
-            silver_rows = client.get_table(f"{PROJECT_ID}.silver.flat_event_{day}").num_rows
-            ok = bronze_rows == silver_rows
-            print(f"{iso(day):<12}{bronze_rows:>12,}{silver_rows:>13,}  {'OK' if ok else 'MISMATCH'}")
-            if not ok:
-                mismatched.append(iso(day))
-            total += silver_rows
-        if mismatched:
-            raise ValueError(f"silver.flat_event rows differ from bronze for: {', '.join(mismatched)}")
-        return {"days": todo, "rows": total}
+            # the script's ASSERT fails the task when silver + duplicates != bronze;
+            # its last SELECT gives the numbers it compared
+            job = run_sql(sql.replace("{day}", day), labels={"dag": DAG_ID, "task": "silver_flat_event"})
+            r = list(job.result())[0]
+            print(f"{iso(day):<12}{r['bronze_rows']:>12,}{r['duplicates']:>12,}{r['silver_rows']:>13,}")
+            total += r["silver_rows"]
+            total_bronze += r["bronze_rows"]
+            total_dups += r["duplicates"]
+        return {"days": todo, "rows": total, "bronze_rows": total_bronze, "duplicates": total_dups}
 
     @task
     def gold_event_tables(silver):
@@ -244,7 +245,8 @@ with DAG(
     def notify_done(checked, silver, gold):
         """Runs only when gold passed -> Discord: bronze (check_rows), silver and gold totals.
         Rows per event and day are in gold_event_tables' log."""
-        lines = [f"Silver flat_event: {len(silver['days'])} days, {silver['rows']:,} rows (= bronze)",
+        lines = [f"Silver flat_event: {len(silver['days'])} days, {silver['rows']:,} rows "
+                 f"= bronze {silver['bronze_rows']:,} - {silver['duplicates']:,} duplicates",
                  f"Gold: {len(gold)} event tables, {sum(gold.values()):,} rows (each event = silver)"]
         report_done(DAG_ID, checked, lines)
 

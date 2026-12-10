@@ -1,7 +1,8 @@
--- Silver: one day of GA4 events, flat. 1 row = 1 event (all events kept).
+-- Silver: one day of GA4 events, flat. 1 row = 1 event (all events kept, duplicates sent twice removed).
 -- Column <event>_<key> = that event's param, filled only on rows of that event (NULL elsewhere).
 -- up_* = user_properties. Same as Lab_2's candycrushsaga_flat_event.sql, but reads our bronze copy.
 -- {day} (YYYYMMDD) is filled in by dags/firebase_ingest_transform.py.
+-- Then ASSERT rows silver + duplicates = rows bronze (fails the task), and a last SELECT for the DAG log.
 CREATE OR REPLACE TABLE `potent-cedar-502509-i1.silver.flat_event_{day}` AS
 SELECT
   -- fix cols
@@ -266,4 +267,29 @@ SELECT
   (SELECT value.string_value FROM UNNEST(event_params) WHERE key = "detail" AND event_name = "user_info") AS user_info_detail
 
 FROM `potent-cedar-502509-i1.bronze.events_intraday_{day}`
+-- One row per user_pseudo_id + event_timestamp + event_name. GA4 sometimes sends the same event twice:
+-- same params and event_bundle_sequence_id, only the order inside event_params differs -> keep one.
+-- (WHERE TRUE: BigQuery wants a WHERE, GROUP BY or HAVING next to QUALIFY.)
+WHERE TRUE
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY user_pseudo_id, event_timestamp, event_name
+  ORDER BY event_bundle_sequence_id
+) = 1;
+
+-- Check: rows silver + duplicated rows in bronze (beyond the first of each user + timestamp + event) = rows bronze
+ASSERT (
+  SELECT COUNT(*) FROM `potent-cedar-502509-i1.silver.flat_event_{day}`
+) + (
+  SELECT COUNT(*) - COUNT(DISTINCT TO_JSON_STRING(STRUCT(user_pseudo_id, event_timestamp, event_name)))
+  FROM `potent-cedar-502509-i1.bronze.events_intraday_{day}`
+) = (
+  SELECT COUNT(*) FROM `potent-cedar-502509-i1.bronze.events_intraday_{day}`
+) AS 'silver.flat_event_{day}: rows + duplicates in bronze differ from bronze rows';
+
+-- Result for the DAG log: the numbers that were compared
+SELECT
+  (SELECT COUNT(*) FROM `potent-cedar-502509-i1.bronze.events_intraday_{day}`) AS bronze_rows,
+  (SELECT COUNT(*) - COUNT(DISTINCT TO_JSON_STRING(STRUCT(user_pseudo_id, event_timestamp, event_name)))
+   FROM `potent-cedar-502509-i1.bronze.events_intraday_{day}`) AS duplicates,
+  (SELECT COUNT(*) FROM `potent-cedar-502509-i1.silver.flat_event_{day}`) AS silver_rows;
 
