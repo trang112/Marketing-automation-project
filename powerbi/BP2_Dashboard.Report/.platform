@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "BP2_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a147e50d-55be-4cd5-a39a-3e4e01a8019a"
+  }
+}
