@@ -29,3 +29,11 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Power BI dashboard: kept local only, never commit
+powerbi/
+*.pbix
+*.pbip
+
+# Personal scratch notebook: never commit
+test.ipynb

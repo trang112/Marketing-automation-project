@@ -79,10 +79,6 @@ big_project_2/
 │   ├── ci.yml                             # PR into main: no secret in git, image builds, DAGs import
 │   └── cd.yml                             # merge into main: CI again, then deploy to the VM over SSH
 ├── ci/check_dags.py                       # DAG check used by CI and after each deploy
-├── powerbi/                               # Power BI dashboard (PBIP: open BP2_Dashboard.pbip)
-│   ├── BP2_Dashboard.SemanticModel/       #   tables, relationships, DAX measures (model.bim)
-│   ├── BP2_Dashboard.Report/              #   4 pages (report.json)
-│   └── sql/                               #   the BigQuery SQL each Power BI table runs, on gold only
 ├── docs/PLAN.md                           # design plan per assignment level
 ├── Big Project 2 _ Solution.ipynb         # instructor's walkthrough notebook (3 Ads APIs)
 ├── Dockerfile                             # apache/airflow:3.3.2 + requirements.txt
@@ -268,24 +264,3 @@ About 100 GB per month in total, inside the 1 TB free tier.
 - **Bronze keeps more days than the GA4 source**, which keeps only about 30 days. Do not compare total rows of bronze with the source; compare per day only.
 - **The latest ads day can be incomplete**, e.g. Google's latest day had 373 rows while other days had 375. The next day's run fetches that day again.
 - **The GA4 source replays one week of data with shifted dates.** About 80% of users come back exactly 7 days later, and `user_first_touch_timestamp` moves by 7 days too, so D7 retention (72%) is far above D1 (4%). Retention and LTV on the dashboard show the method, not real player behaviour.
-
-## 12. Power BI dashboard
-
-[powerbi/BP2_Dashboard.pbip](powerbi/BP2_Dashboard.pbip) is a Power BI project (PBIP): text files that git can diff. It reads **gold only**, in Import mode, with BigQuery native SQL ([powerbi/sql/](powerbi/sql/)).
-
-| Page | Question it answers | Main sources |
-|---|---|---|
-| Ads Overview | Where does the budget go, and what does it bring back? (spend, CPI, ROAS by platform, country, breakdown) | `gold.fact_ad` |
-| Ads Optimization | Which ads to pause or scale; which audiences and creatives work? (top 5 best / worst ads per platform, min spend chosen by the viewer) | `gold.fact_ad` |
-| Engagement & Retention | Do players come back, and where do they get stuck? (DAU, retention by install week, level win rate and drop-off) | `gold.event_session_start`, `event_level_start`, `event_level_end` |
-| Monetization & User Value | Where does the money come from, from whom? (IAP vs ad revenue, ARPDAU, observed LTV, RFM, top 1% check) | `gold.event_in_app_purchase`, `event_ad_impression` |
-
-Model: a star schema. Facts `fact_ad`, `session_start`, `level_start`, `level_end`, `in_app_purchase`, `ad_impression`; dimensions `DimDate`, `dim_user` (install week, RFM segment, top 1% flag), `DimLevel`. GA4 events stay in separate tables (different columns), joined through `dim_user` and `DimDate`. Ads and GA4 share only `DimDate`: they are never joined on users.
-
-Metric definitions: conversions = purchases (installs apart); CPI = spend / installs; CPA = spend / purchases; ROAS = purchase value reported by the ad platform / spend; ARPDAU = (IAP + ad revenue) / active user-days; DAU = users with a `session_start`.
-
-**Open it** (Power BI Desktop, Windows):
-1. Open `powerbi/BP2_Dashboard.pbip`.
-2. **Refresh**. When asked, sign in to **Google BigQuery** with a Google account that can read `potent-cedar-502509-i1`, then allow the native queries to run.
-3. A full refresh reads about 155 MB.
-
