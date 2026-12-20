@@ -1,8 +1,9 @@
 """
-### ads_combined_ingest
+### ads_combined_ingest_transform
 
 Meta, TikTok and Google Ads numbers per ad, per day, per country -> BigQuery
-`bronze.ads_<platform>_YYYYMMDD`, every day at 06:00 (Vietnam time).
+`bronze.ads_<platform>_YYYYMMDD` -> `silver.ads_stag_unified` -> `gold.fact_*`, every day at 07:20
+(Vietnam time): a report date's numbers land at about 07:10 the next morning (00:10 UTC).
 
 ```
 resolve_run_date -> extract_<platform> -> load_<platform> (x 3 platforms) -> check_rows
@@ -103,7 +104,7 @@ with DAG(
     dag_id=DAG_ID,
     description="Meta + TikTok + Google Ads per day -> bronze.ads_<platform>_YYYYMMDD -> silver.ads_stag_unified -> gold.fact_*",
     start_date=pendulum.datetime(2026, 11, 29, tz="Asia/Ho_Chi_Minh"),
-    schedule="0 6 * * *",        # 06:00 Vietnam time, every day
+    schedule="20 7 * * *",       # 07:20 Vietnam time, after yesterday's numbers land (~07:10)
     catchup=False,               # keep the last run only, no backfill by default
     max_active_runs=1,           # the next run waits for this one
     default_args={
@@ -135,17 +136,17 @@ with DAG(
         run_dates = {}
         for platform in EXTRACTIONS:
             dr = date_range(platform, since, until)
-            run_dates[platform] = every_day(dr["since"],dr["until"])
+            run_dates[platform] = every_day(dr["since"], dr["until"])
             print(f"{platform}: {len(run_dates[platform])} days, "
                   f"{run_dates[platform][0]} -> {run_dates[platform][-1]}")
         return run_dates
-    
+
     @task
     def extract_data(platform, run_dates):
+        """One platform's API for this run's days -> DataFrame (columns = schemas/ads_bronze.json)."""
         dates = run_dates[platform]
         get_data = EXTRACTIONS[platform]
-        df = get_data(dates[0],dates[-1])
-        return df
+        return get_data(dates[0], dates[-1])
 
     @task
     def load_data(platform, df):

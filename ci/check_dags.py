@@ -9,8 +9,9 @@ from airflow.dag_processing.dagbag import DagBag
 
 DAGS_FOLDER = Path(__file__).resolve().parents[1] / "dags"
 EXPECTED = {
-    "ads_combined_ingest_transform": "0 6 * * *",
+    "ads_combined_ingest_transform": "20 7 * * *",
     "firebase_ingest_transform": "30 7 * * *",
+    "ops_monitoring": "30 8 * * *",
 }
 
 bag = DagBag(dag_folder=str(DAGS_FOLDER))

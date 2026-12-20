@@ -1,4 +1,5 @@
 import os
+import time
 from datetime import date
 from pathlib import Path
 
@@ -28,6 +29,31 @@ PLATFORMS = {
                "health": "https://googleads.huydata.com/health"},
 }
 
+RETRY_WAITS = [5, 10, 20, 40, 80]     # seconds to wait before each new try (backoff: x2 each time)
+
+
+def send(method, url, **kwargs):
+    """requests.request + retry with backoff for errors that pass by themselves:
+    timeout, lost connection, HTTP 5xx (the server's fault). Waits 5, 10, 20, 40, 80 seconds,
+    then raises. Any other response (2xx, 4xx) is returned as it is: each platform reads its own
+    error format (Meta: error.code, TikTok: code in a HTTP 200 body, Google: HTTP status).
+    The URL is printed without its query string: Meta's paging.next holds the access token.
+    """
+    where = url.split("?")[0]
+    for wait in RETRY_WAITS + [None]:
+        try:
+            r = requests.request(method, url, timeout=60, **kwargs)
+            if r.status_code < 500:
+                return r
+            problem = f"HTTP {r.status_code}"
+        except (requests.Timeout, requests.ConnectionError) as e:
+            problem = type(e).__name__
+        if wait is None:
+            raise Exception(f"{where}: {problem}, still failing after {len(RETRY_WAITS)} retries")
+        print(f"{problem} on {where}, retrying in {wait} seconds...")
+        time.sleep(wait)
+
+
 def check_env(platform):
     """Check env in each platform"""
     for name, key in PLATFORMS[platform]["token"]:
@@ -40,7 +66,7 @@ def check_env(platform):
 def check_latest_date(platform):
     "Ask the server which date is latest"
     health_url= PLATFORMS[platform]["health"]
-    latest_date = requests.get(health_url, timeout=30).json()["latest_report_date"]
+    latest_date = send("GET", health_url).json()["latest_report_date"]
     END   = date.fromisoformat(latest_date)       
     print("\nLatest date of",platform,"is", END)
     return END

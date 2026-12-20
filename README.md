@@ -9,13 +9,13 @@ This repo builds a daily data pipeline with **Airflow 3**. It brings 2 data sour
 | **Ads** | Spend and results per ad × day × country | Mock Meta, TikTok and Google Ads APIs (`*.huydata.com`) |
 | **Firebase / GA4** | Candy Crush Saga in-game events (installs, sessions, levels, purchases, ad views, ...) | The instructor's `sound-machine-513207-u6.candycrushsaga.events_intraday_YYYYMMDD`, **read only** |
 
-The gold tables answer marketing questions: daily ad spend, performance of each campaign, adset and ad, player revenue and behaviour. They are also the base for the next steps: ROAS D7, Ads vs GA4 revenue comparison, and the dashboard.
+The gold tables answer marketing questions: daily ad spend, performance of each campaign, adset and ad, player revenue and behaviour. They are also the source of the business dashboard.
 
 
 ## 2. Architecture
 
 ```
-  ADS  (06:00 Vietnam time)                     FIREBASE / GA4  (07:30 Vietnam time)
+  ADS  (07:20 Vietnam time)                     FIREBASE / GA4  (07:30 Vietnam time)
  ┌──────────────────────────────────┐          ┌──────────────────────────────────┐
  │ Meta / TikTok / Google Ads API   │          │ GA4 events_intraday_YYYYMMDD     │
  │ (mock APIs, *.huydata.com)       │          │ (instructor project, read only)  │
@@ -43,6 +43,13 @@ The gold tables answer marketing questions: daily ad spend, performance of each 
                           │ DISCORD                      │
                           │ OK:   row counts per layer   │
                           │ FAIL: <dag> / <task> + error │
+                          └───────────────▲──────────────┘
+                                          │ notify_done / alert_failure
+                          ┌───────────────┴──────────────┐
+                          │ OPS_MONITORING (08:30)       │
+                          │ ops.cost_monitoring: GB/DAG  │
+                          │ ops.gold_sla: gold has the   │
+                          │ latest source day by 08:30   │
                           └──────────────────────────────┘
 ```
 
@@ -50,6 +57,7 @@ The gold tables answer marketing questions: daily ad spend, performance of each 
 |---|---|---|
 | **bronze**: raw data | `ads_meta_*`, `ads_tiktok_*`, `ads_google_*`: one table per day, schema [ads_bronze.json](dags/schemas/ads_bronze.json) | `events_intraday_*`: an as-is copy of GA4 (nested), plus `extracted_at` |
 | **silver**: clean, flat | `ads_stag_unified`: the 3 platforms in one table, assignment column names (`spend_usd`, `installs`, ...), partitioned by `report_date`. Each run MERGEs only its days | `flat_event_*`: 1 row = 1 event (events GA4 sent twice removed), every parameter as a column `<event>_<key>` |
+| **ops**: monitoring | `cost_monitoring`: BigQuery GB billed and cost per day × DAG × task. `gold_sla`: the data contract check of each day | (same tables) |
 | **gold**: ready for analysis | `fact_campaign`, `fact_adset`, `fact_ad`: 1 row = 1 entity × 1 day × 1 country (`fact_ad` has the same grain as silver); segments from the naming convention: `geo_region`, `campaign_objective` (all 3), `audience_type` (adset, ad), `creative_type` (ad). Partitioned by `report_date`; each run replaces only its days | `event_<name>`: one table per event (25), only that event's columns, short column names, partitioned by `table_date` (the source table's day) |
 
 ## 3. Folder structure
@@ -59,6 +67,7 @@ big_project_2/
 ├── dags/                                  # Airflow reads this folder
 │   ├── ads_combined_ingest_transform.py   # Ads DAG: API -> bronze -> silver -> gold
 │   ├── firebase_ingest_transform.py       # Firebase DAG: GA4 -> bronze -> silver -> gold
+│   ├── ops_monitoring.py                  # Ops DAG: BigQuery cost + data contract (gold by 08:30)
 │   ├── extract_ads/                       # calls each platform's API, returns a DataFrame
 │   │   ├── common.py                      #   URLs, tokens, /health (latest date), date_range
 │   │   ├── ads_meta.py                    #   get_meta()
@@ -72,6 +81,7 @@ big_project_2/
 │   │   ├── bronze.firebase_extract.sql    # copy 1 GA4 day -> bronze
 │   │   ├── silver_ads_stag_unified.sql    # bronze ads -> silver + duplicate-key check
 │   │   ├── gold_ads_by_level.sql          # silver -> 3 fact tables + totals check
+│   │   ├── ops_cost_monitoring.sql        # job history -> ops.cost_monitoring
 │   │   ├── silver_firebase_flat_event.sql # bronze GA4 -> flat_event for 1 day
 │   │   └── candycrushsaga_event_table.json# gold events and the columns of each table
 │   └── .airflowignore                     # helper code folders, no DAG in them
@@ -79,8 +89,8 @@ big_project_2/
 │   ├── ci.yml                             # PR into main: no secret in git, image builds, DAGs import
 │   └── cd.yml                             # merge into main: CI again, then deploy to the VM over SSH
 ├── ci/check_dags.py                       # DAG check used by CI and after each deploy
-├── docs/PLAN.md                           # design plan per assignment level
-├── Big Project 2 _ Solution.ipynb         # instructor's walkthrough notebook (3 Ads APIs)
+├── docs/PLAN.md                           # progress per assignment level
+├── docs/ops_journal.md                    # 7-day ops journal, Ads Manager reconciliation, incident reports
 ├── Dockerfile                             # apache/airflow:3.3.2 + requirements.txt
 ├── docker-compose.yml                     # Airflow CeleryExecutor (postgres, redis, apiserver, scheduler, worker, ...)
 ├── requirements.txt
@@ -98,7 +108,7 @@ big_project_2/
 - **Every ID is a STRING.** `account_id` has no prefix (no `act_`).
 - **Money is NUMERIC, in USD, rounded to 2 decimals.** Bronze keeps the API names (`spend`, `install`, `purchase`, `purchase_value`); silver renames them to the assignment's names (`spend_usd`, `installs`, `purchases`, `purchase_value_usd`).
 - **Bronze**: one table per day, `ads_<platform>_YYYYMMDD`, written with `WRITE_TRUNCATE`. Fetching a day again replaces that day's table, so late-arriving numbers are picked up automatically.
-- **Rate limits**: wait and call again instead of failing the task. Any other error fails at once.
+- **Errors that pass by themselves are retried, the others fail at once.** Every request goes through `send()` ([common.py](dags/extract_ads/common.py)): a timeout, a lost connection or an HTTP 5xx is tried again after 5, 10, 20, 40 and 80 seconds (backoff), then the task fails. A rate limit waits as each platform's docs say (rows below). A wrong token or a wrong parameter fails at once: calling again would get the same error.
 
 ### 4.2 Meta: [ads_meta.py](dags/extract_ads/ads_meta.py)
 
@@ -108,7 +118,7 @@ big_project_2/
 | Accounts | `GET /me/adaccounts`. `account_id` comes from the `account_id` field (no `act_`) |
 | Report | `GET /{act_id}/insights` with `level=ad`, `time_increment=1`, `breakdowns=country`, `limit=500` |
 | Paging | Follow `paging.next` until there is none |
-| Rate limit | Error `code 17`: wait 60 seconds, then call again |
+| Errors | Every error is **HTTP 400** with `{"error": {"code": ...}}`: read `error.code`, not the status. `17` = rate limited (wait 60 seconds, call again). `190` (token) and `100` (parameter) fail at once |
 | Metrics | install = `actions[mobile_app_install]`. purchase and purchase_value = `actions` / `action_values[app_custom_event.fb_mobile_purchase]` |
 
 ### 4.3 TikTok: [ads_tiktok.py](dags/extract_ads/ads_tiktok.py)
@@ -119,7 +129,7 @@ big_project_2/
 | Accounts | `GET /oauth2/advertiser/get/` |
 | Report | `GET /report/integrated/get/` with `BASIC`, `AUCTION_AD`, dimensions `ad_id, stat_time_day, country_code` |
 | Paging | `page` / `page_size=1000`, loop until `page_info.total_page` |
-| Errors | The API **always returns HTTP 200**, so check `code` in the body: `0` = success, `40001` = rate limited (wait 60 seconds) |
+| Errors | The API **always returns HTTP 200**, so check `code` in the body: `0` = success, `40100` = rate limited (wait the seconds given in `message`, at most 60). `40001` (parameter), `40002` (advertiser), `40105` (token) fail at once, with the `request_id` |
 | Renames | adgroup → adset, `conversion` → install, `total_purchase_value` → purchase_value |
 
 ### 4.4 Google Ads: [ads_google.py](dags/extract_ads/ads_google.py)
@@ -132,7 +142,7 @@ big_project_2/
 | Country | `segments.geo_target_country` is `geoTargetConstants/<id>`; turn it into a country code with the `geo_target_constant` lookup |
 | Money | `cost_micros / 1,000,000` |
 | Metrics | install = `conversions`. purchase = `all_conversions − conversions`. purchase_value = `conversions_value` |
-| Rate limit | HTTP `429`: wait for the `Retry-After` header |
+| Errors | Read the HTTP status: `429` = rate limited (wait for the `Retry-After` header). `400` (GAQL), `401` (token), `403` (access) fail at once |
 
 ### 4.5 Firebase / GA4: [firebase_ingest_transform.py](dags/firebase_ingest_transform.py)
 
@@ -148,12 +158,13 @@ big_project_2/
 
 ## 5. DAG schedules
 
-Both DAGs use Vietnam time (`Asia/Ho_Chi_Minh`) and share these settings: `catchup=False`, `max_active_runs=1`, `retries=2` (5 minutes apart), `execution_timeout=30 minutes`. A task that fails for good posts ❌ to Discord.
+All DAGs use Vietnam time (`Asia/Ho_Chi_Minh`) and share these settings: `catchup=False`, `max_active_runs=1`, `retries=2` (5 minutes apart), `execution_timeout=30 minutes`. A task that fails for good posts ❌ to Discord.
 
 | DAG | Schedule | Tasks | Default date window |
 |---|---|---|---|
-| `ads_combined_ingest_transform` | **06:00 every day** (`0 6 * * *`) | `resolve_run_date → extract_<platform> → load_<platform>` (the 3 platforms in parallel) `→ check_rows → check_api → silver_ads → gold_ads → notify_done` | 7 days back from **each** platform's `latest_report_date` |
+| `ads_combined_ingest_transform` | **07:20 every day** (`20 7 * * *`), after yesterday's numbers land at about 07:10 (00:10 UTC) | `resolve_run_date → extract_<platform> → load_<platform>` (the 3 platforms in parallel) `→ check_rows → check_api → silver_ads → gold_ads → notify_done` | 7 days back from **each** platform's `latest_report_date` |
 | `firebase_ingest_transform` | **07:30 every day** (`30 7 * * *`), after the source's new table lands at about 07:15 | `resolve_run_date → extract_events → check_rows → silver_flat_event → gold_event_tables → notify_done` | The 7 latest source days, plus any source day not yet in bronze |
+| `ops_monitoring` | **08:30 every day** (`30 8 * * *`): the data contract's deadline | `cost_monitoring` and `gold_sla` side by side `→ notify_done` | Cost: the last 7 days. Contract: today |
 
 **Why each run fetches 7 days again:** the numbers of the most recent days still change (late-arriving data: installs come in late). Fetching the whole window again keeps those days up to date. It also makes up for a failed run, as long as the failure lasts less than 7 days.
 
@@ -181,11 +192,41 @@ Both DAGs use Vietnam time (`Asia/Ho_Chi_Minh`) and share these settings: `catch
 | Firebase `check_rows` | Bronze rows = source rows, per day (table metadata, no query cost) | Task fails |
 | `silver_flat_event` | `ASSERT` silver rows + duplicated rows in bronze (same user + timestamp + event) = bronze rows, per day | Task fails |
 | `gold_event_tables` | Rows of each event table = that event's rows in silver, per day | Task fails |
+| `ops_monitoring` / `gold_sla` | **Data contract**: at 08:30 gold holds the latest day of every source (ads: each platform's `/health`; Firebase: newest GA4 table), written to `ops.gold_sla` | Task fails at once (no retry) |
+| `ops_monitoring` / `cost_monitoring` | Yesterday's BigQuery GB billed over 30 GB | ⚠️ line in the ✅ message |
 
 - **Failure:** once retries are spent, `alert_failure` posts `❌ <dag> / <task> failed` with the error to Discord.
 - **Success:** `notify_done` posts ✅ with bronze rows per platform, API account totals = bronze (ads), silver rows (and duplicated keys = 0), and the gold-vs-silver comparison.
 
-## 7. Setup and run
+## 7. Runbook
+
+What to do when Discord shows ❌ or ⚠️, or a task is red in Airflow. Every write is idempotent (`WRITE_TRUNCATE`, `MERGE`, `DELETE + INSERT` in a transaction), so running a task again never adds rows twice. A new kind of problem: add a row here and write an incident report in [docs/ops_journal.md](docs/ops_journal.md).
+
+| Signal | Usual cause | What to do |
+|---|---|---|
+| ❌ `load_<platform>`: `No rows to load` | The platform's nightly job is late: `latest_report_date` on `/health` has not moved | Open `<api>/health`. When the date moves, Clear `extract_<platform>` (with downstream) |
+| ❌ `load_<platform>`: `columns differ from ads_bronze.json` | The extract's columns changed (a field renamed or added) | Fix the mapping in `extract_ads/ads_<platform>.py` or the schema file, in a PR |
+| ❌ `check_rows` | Bronze rows of a day differ from what the API returned (a load cut off half-way) | Clear `extract_<platform>` with downstream |
+| ❌ `check_api` | Bronze spend / impressions / rows of an account and day differ from the API's account totals: the extract missed a page or an account | The log lists account, day and both numbers. Clear `extract_<platform>` with downstream; if it comes back, compare that day on Ads Manager |
+| ❌ any ads task: Meta `190`, TikTok `40105`, Google `401` | Wrong or expired token | Fix the token in `.env` on the VM (never in git). The next task run reads `.env` again, no restart needed. Clear the task |
+| Log shows `too many requests, waiting ...` many times | Rate limit (60 requests per minute): a long backfill, or another script using the same token | Nothing if the task ends. If it hits the 30-minute timeout, backfill a shorter date range |
+| ❌ `still failing after 5 retries` | The API is down (timeouts or HTTP 5xx for about 2.5 minutes) | Check `/health`. Clear the task later; if the API stays down, the next day's run fetches these days again (7-day window) |
+| ❌ Firebase `resolve_run_date` / `check_rows` | The GA4 source table of the day is late (it lands at about 07:15) or still being written | Wait until `events_intraday_<day>` exists in the source, then Clear `resolve_run_date` with downstream |
+| ❌ `silver_ads`: duplicated keys | The API returned the same ad + day + country twice | Look at that day's bronze table; Clear `extract_<platform>` with downstream; report it if it stays |
+| ❌ `silver_flat_event`: `ASSERT` | Silver rows + duplicates ≠ bronze rows for a day | Clear `extract_events` with downstream (copies the day again) |
+| ❌ `gold_ads` / `gold_event_tables`: totals or rows differ | The script stopped before `COMMIT`: nothing was written | Clear the task; if it comes back, check silver for those days |
+| ❌ `ops_monitoring` / `gold_sla` | Data contract missed: gold has no data for the source's latest day at 08:30 (an ingest DAG failed or ran late) | Fix the ingest DAG first. Write an incident report. Then Clear `gold_sla` to record that gold is back |
+| ⚠️ BigQuery over 30 GB in a day | A long backfill, or a query that reads all partitions | `SELECT * FROM ops.cost_monitoring ORDER BY gb_billed DESC` shows the DAG and task |
+| CD red: `git pull --ff-only` failed | Files changed by hand on the VM, or main's history was rewritten | SSH to the VM, `git status`. If the local changes are not needed: `git fetch && git reset --hard origin/main`, then run the CD again |
+| CD red: `check_dags.py` | A DAG file fails to import on the VM | The CD log shows the error. Fix it in a new PR |
+| Tasks fail with `No space left on device` | Old Docker images or task logs fill the 30 GB disk | `docker image prune -f`; delete old folders in `logs/` |
+| No Discord message at all | `DISCORD_WEBHOOKS` missing or wrong in `.env` | The task log shows `Discord send failed` or `no DISCORD_WEBHOOKS`. Fix `.env` |
+
+**Run a task again:** Airflow UI → the DAG run → the task → **Clear**, with *Downstream* ticked.
+**Backfill a date range:** **Trigger DAG** with `run_date_from` / `run_date_to` (see section 5).
+Write every manual trigger and its reason in the ops journal: the 7 days must be scheduled runs.
+
+## 8. Setup and run
 
 **Requirements:** Docker and Docker Compose; a service account with BigQuery access to our project and read access to the instructor's GA4 dataset; tokens for the 3 Ads APIs; a Discord webhook.
 
@@ -211,7 +252,7 @@ cd dags && python3 -m extract_ads.ads_meta                                      
 cd dags && python3 -m notify.discord                                               # send a test Discord message
 ```
 
-## 8. CI/CD (GitHub Actions)
+## 9. CI/CD (GitHub Actions)
 
 ```
 feature branch ── PR into main ──> CI ──(review, Rebase and merge)──> main ──> CD: CI again ──> deploy to VM
@@ -235,32 +276,33 @@ docker compose ps
 docker compose exec -T airflow-scheduler python /opt/big_project_2/ci/check_dags.py
 ```
 
-`dags/` is mounted into the containers, so a change to DAG code only needs `git pull`: no container restarts and running tasks keep going. A change to `Dockerfile`, `requirements.txt` or `docker-compose.yml` recreates the Airflow containers and stops running tasks, so merge those outside 06:00–08:30 (Vietnam time).
+`dags/` is mounted into the containers, so a change to DAG code only needs `git pull`: no container restarts and running tasks keep going. A change to `Dockerfile`, `requirements.txt` or `docker-compose.yml` recreates the Airflow containers and stops running tasks, so merge those outside 07:20–08:30 (Vietnam time), when the DAGs run.
 
 **Repository secrets** (Settings > Secrets and variables > Actions): `VM_HOST` (the VM's static IP), `VM_USER` (the VM's Linux user), `VM_SSH_KEY` (private key of a key pair used only for deploys; its public key is in the VM's `~/.ssh/authorized_keys`). `.env` and `credentials/` are never sent by CI/CD: they stay on the VM.
 
-## 9. Security
+## 10. Security
 
 - **Never commit** `.env`, `credentials/`, keys or tokens. They are in `.gitignore`, together with the API sample JSON files (`meta_insights.json` holds a real token in `paging.next`).
 - The code **never prints a token's value**, only its length, e.g. `META_ACCESS_TOKEN: OK (with 48 characters)`.
 - The Discord webhook is a secret too; it lives only in `.env`.
 - **No table is ever written to the instructor's project.** The source project is read only.
 
-## 10. BigQuery cost
+## 11. BigQuery cost
 
-Every query carries the labels `dag` and `task`, so cost per DAG can be looked up in `INFORMATION_SCHEMA.JOBS`. Estimate per run:
+Every query carries the labels `dag` and `task`. Each morning `ops_monitoring` reads the service account's job history (`INFORMATION_SCHEMA.JOBS_BY_USER`, needs the role *BigQuery Resource Viewer*) and writes GB billed and cost (6.25 USD per TiB) per day × DAG × task to `ops.cost_monitoring`. Discord shows yesterday's total, with ⚠️ above 30 GB in a day (the 1 TB free tier spread over 31 days). Estimate per run:
 
 | DAG | Billed per run | Note |
 |---|---|---|
-| Ads | about 0.2 GB | The data is small. Most of the cost comes from the 10 MB minimum billed per statement |
-| Firebase | about 2–3 GB | Bronze and silver about 60 MB per day × 7 days, plus gold 25 events × 7 days × the 10 MB minimum |
+| Ads | about 0.2 GB (5 jobs) | The data is small. Most of the cost comes from the 10 MB minimum billed per statement |
+| Firebase | about 3.7 GB (196 jobs) | Bronze and silver about 60 MB per day × 7 days, plus gold 25 events × 7 days × the 10 MB minimum |
+| Ops | under 0.1 GB | Job history and 2 small queries on gold |
 
-About 100 GB per month in total, inside the 1 TB free tier.
+Measured in `ops.cost_monitoring` (13/12 → 19/12): about 3.9 GB per day, so about 120 GB per month, inside the 1 TB free tier.
 
-## 11. Known limitations
+## 12. Known limitations
 
 - **GA4 only has Candy Crush Saga, and only United States users.** Any analysis joining ads with GA4 applies to this game only.
-- **GA4 campaign names** (`GA_CandyCrushSaga_...`, `FB_CandyCrushSaga_...`) **do not match** the Ads API campaign names (`BBS_...`). ROAS D7 can therefore be joined by install date only, not by campaign.
+- **GA4 campaign names** (`GA_CandyCrushSaga_...`, `FB_CandyCrushSaga_...`) **do not match** the Ads API campaign names (`BBS_...`). Ads and GA4 are different games with no shared campaign or install, so ROAS D7 per campaign and an Ads vs GA4 revenue comparison would not mean anything: they are not built.
 - **Bronze keeps more days than the GA4 source**, which keeps only about 30 days. Do not compare total rows of bronze with the source; compare per day only.
 - **The latest ads day can be incomplete**, e.g. Google's latest day had 373 rows while other days had 375. The next day's run fetches that day again.
 - **The GA4 source replays one week of data with shifted dates.** About 80% of users come back exactly 7 days later, and `user_first_touch_timestamp` moves by 7 days too, so D7 retention (72%) is far above D1 (4%). Retention and LTV on the dashboard show the method, not real player behaviour.
