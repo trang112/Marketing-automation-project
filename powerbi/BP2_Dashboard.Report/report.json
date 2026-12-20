@@ -1,0 +1,776 @@
+{
+  "id": 0,
+  "resourcePackages": [
+    {
+      "resourcePackage": {
+        "name": "SharedResources",
+        "type": 2,
+        "items": [
+          {
+            "type": 202,
+            "path": "BaseThemes/CY25SU11.json",
+            "name": "CY25SU11"
+          }
+        ],
+        "disabled": false
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": 0,
+      "name": "ads_overview",
+      "displayName": "Ads Overview",
+      "filters": "[]",
+      "ordinal": 0,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 8,
+          "z": 0,
+          "width": 760,
+          "height": 62,
+          "tabOrder": 0,
+          "config": "{\"name\": \"3322c33120da4b04a82f\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 8, \"z\": 0, \"width\": 760, \"height\": 62, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Ads Overview\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Meta \\u00b7 TikTok \\u00b7 Google Ads \\u2014 where does the budget go and what does it bring back?\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 800,
+          "y": 12,
+          "z": 1000,
+          "width": 300,
+          "height": 58,
+          "tabOrder": 1000,
+          "config": "{\"name\": \"dee913392e454042a264\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 12, \"z\": 1000, \"width\": 300, \"height\": 58, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"DimDate.Date\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimDate\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}, \"Name\": \"DimDate.Date\", \"NativeReferenceName\": \"Date\"}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Date'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1110,
+          "y": 12,
+          "z": 2000,
+          "width": 150,
+          "height": 58,
+          "tabOrder": 2000,
+          "config": "{\"name\": \"129e8454f47c45b490df\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1110, \"y\": 12, \"z\": 2000, \"width\": 150, \"height\": 58, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"fact_ad.platform\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}, \"Name\": \"fact_ad.platform\", \"NativeReferenceName\": \"platform\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1270,
+          "y": 12,
+          "z": 3000,
+          "width": 150,
+          "height": 58,
+          "tabOrder": 3000,
+          "config": "{\"name\": \"f0ecb946bfab4059bb8c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1270, \"y\": 12, \"z\": 3000, \"width\": 150, \"height\": 58, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"fact_ad.country_code\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"country_code\"}, \"Name\": \"fact_ad.country_code\", \"NativeReferenceName\": \"country_code\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"country_code\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Country'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1430,
+          "y": 12,
+          "z": 4000,
+          "width": 150,
+          "height": 58,
+          "tabOrder": 4000,
+          "config": "{\"name\": \"6ea929ce9fc04ec2bc02\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1430, \"y\": 12, \"z\": 4000, \"width\": 150, \"height\": 58, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"fact_ad.campaign_objective\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"campaign_objective\"}, \"Name\": \"fact_ad.campaign_objective\", \"NativeReferenceName\": \"campaign_objective\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"campaign_objective\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Objective'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20.0,
+          "y": 80,
+          "z": 5000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 5000,
+          "config": "{\"name\": \"c2c54339c5e3480c8d34\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20.0, \"y\": 80, \"z\": 5000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Spend\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 194.4,
+          "y": 80,
+          "z": 6000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 6000,
+          "config": "{\"name\": \"5d651e61179b47c596be\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 194.4, \"y\": 80, \"z\": 6000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Impressions\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Impressions\"}, \"Name\": \"_Measures.Impressions\", \"NativeReferenceName\": \"Impressions\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 368.9,
+          "y": 80,
+          "z": 7000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 7000,
+          "config": "{\"name\": \"8bd69d47ef4541e89d9a\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 368.9, \"y\": 80, \"z\": 7000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Clicks\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Clicks\"}, \"Name\": \"_Measures.Clicks\", \"NativeReferenceName\": \"Clicks\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 543.3,
+          "y": 80,
+          "z": 8000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 8000,
+          "config": "{\"name\": \"89f227912d97435ca7a7\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 543.3, \"y\": 80, \"z\": 8000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 8000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.CTR\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"CTR\"}, \"Name\": \"_Measures.CTR\", \"NativeReferenceName\": \"CTR\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 717.8,
+          "y": 80,
+          "z": 9000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 9000,
+          "config": "{\"name\": \"fc896932baf44ac7bb8b\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 717.8, \"y\": 80, \"z\": 9000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 9000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Installs\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Installs\"}, \"Name\": \"_Measures.Installs\", \"NativeReferenceName\": \"Installs\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 892.2,
+          "y": 80,
+          "z": 10000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 10000,
+          "config": "{\"name\": \"1444ceb9609046ea9a7d\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 892.2, \"y\": 80, \"z\": 10000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 10000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.CPI\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"CPI\"}, \"Name\": \"_Measures.CPI\", \"NativeReferenceName\": \"CPI\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1066.7,
+          "y": 80,
+          "z": 11000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 11000,
+          "config": "{\"name\": \"a39f9c490fa5433e9dfd\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1066.7, \"y\": 80, \"z\": 11000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 11000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Purchases\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Purchases\"}, \"Name\": \"_Measures.Purchases\", \"NativeReferenceName\": \"Purchases\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1241.1,
+          "y": 80,
+          "z": 12000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 12000,
+          "config": "{\"name\": \"47e5c25ab6184459bb31\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1241.1, \"y\": 80, \"z\": 12000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 12000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.CPA\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"CPA\"}, \"Name\": \"_Measures.CPA\", \"NativeReferenceName\": \"CPA\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1415.6,
+          "y": 80,
+          "z": 13000,
+          "width": 164.4,
+          "height": 90,
+          "tabOrder": 13000,
+          "config": "{\"name\": \"09300c0b99254d579310\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1415.6, \"y\": 80, \"z\": 13000, \"width\": 164.4, \"height\": 90, \"tabOrder\": 13000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.ROAS\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 185,
+          "z": 14000,
+          "width": 440,
+          "height": 330,
+          "tabOrder": 14000,
+          "config": "{\"name\": \"5106256266644c62a4c0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 185, \"z\": 14000, \"width\": 440, \"height\": 330, \"tabOrder\": 14000}}], \"singleVisual\": {\"visualType\": \"funnel\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"Funnel Step.Step\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Funnel Value\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"Funnel Step\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Step\"}, \"Name\": \"Funnel Step.Step\", \"NativeReferenceName\": \"Step\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Funnel Value\"}, \"Name\": \"_Measures.Funnel Value\", \"NativeReferenceName\": \"Funnel Value\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Step\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Ads funnel'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Impressions \\u2192 clicks \\u2192 installs \\u2192 purchases'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 470,
+          "y": 185,
+          "z": 15000,
+          "width": 640,
+          "height": 52,
+          "tabOrder": 15000,
+          "config": "{\"name\": \"b1ebc34af3a949989ec4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 470, \"y\": 185, \"z\": 15000, \"width\": 640, \"height\": 52, \"tabOrder\": 15000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"Trend Metric.Trend Metric\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"Trend Metric\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Trend Metric\"}, \"Name\": \"Trend Metric.Trend Metric\", \"NativeReferenceName\": \"Trend Metric\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Trend Metric\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Basic'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Metric'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}], \"general\": [{\"properties\": {\"orientation\": {\"expr\": {\"Literal\": {\"Value\": \"1.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 470,
+          "y": 240,
+          "z": 16000,
+          "width": 640,
+          "height": 275,
+          "tabOrder": 16000,
+          "config": "{\"name\": \"2aa9a0e24b1940ea9be5\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 470, \"y\": 240, \"z\": 16000, \"width\": 640, \"height\": 275, \"tabOrder\": 16000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"DimDate.Date\", \"active\": true}], \"Y\": [{\"queryRef\": \"Trend Metric.Trend Metric\"}], \"Series\": [{\"queryRef\": \"fact_ad.platform\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimDate\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"Trend Metric\", \"Type\": 0}, {\"Name\": \"t2\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}, \"Name\": \"DimDate.Date\", \"NativeReferenceName\": \"Date\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Trend Metric\"}, \"Name\": \"Trend Metric.Trend Metric\", \"NativeReferenceName\": \"Trend Metric\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t2\"}}, \"Property\": \"platform\"}, \"Name\": \"fact_ad.platform\", \"NativeReferenceName\": \"platform\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"platform\"}}, \"Right\": {\"Literal\": {\"Value\": \"'meta'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f47230'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"platform\"}}, \"Right\": {\"Literal\": {\"Value\": \"'google'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#00b894'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"platform\"}}, \"Right\": {\"Literal\": {\"Value\": \"'tiktok'\"}}}}}]}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Daily trend by platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Pick the metric above'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1120,
+          "y": 185,
+          "z": 17000,
+          "width": 460,
+          "height": 330,
+          "tabOrder": 17000,
+          "config": "{\"name\": \"ff445e93b699451191e9\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1120, \"y\": 185, \"z\": 17000, \"width\": 460, \"height\": 330, \"tabOrder\": 17000}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"fact_ad.country_code\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Spend\"}], \"Tooltips\": [{\"queryRef\": \"_Measures.CPI\"}, {\"queryRef\": \"_Measures.ROAS\"}, {\"queryRef\": \"_Measures.Installs\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"country_code\"}, \"Name\": \"fact_ad.country_code\", \"NativeReferenceName\": \"country_code\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CPI\"}, \"Name\": \"_Measures.CPI\", \"NativeReferenceName\": \"CPI\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Installs\"}, \"Name\": \"_Measures.Installs\", \"NativeReferenceName\": \"Installs\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Spend by country'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Hover: CPI, ROAS, installs'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 530,
+          "z": 18000,
+          "width": 1060,
+          "height": 52,
+          "tabOrder": 18000,
+          "config": "{\"name\": \"3e9ba868b4dc4ba3a14b\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 530, \"z\": 18000, \"width\": 1060, \"height\": 52, \"tabOrder\": 18000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"Breakdown.Breakdown\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"Breakdown\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Breakdown\"}, \"Name\": \"Breakdown.Breakdown\", \"NativeReferenceName\": \"Breakdown\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Breakdown\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Basic'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Breakdown by'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}], \"general\": [{\"properties\": {\"orientation\": {\"expr\": {\"Literal\": {\"Value\": \"1.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 585,
+          "z": 19000,
+          "width": 1060,
+          "height": 270,
+          "tabOrder": 19000,
+          "config": "{\"name\": \"88a661fb26a04d3dafa2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 585, \"z\": 19000, \"width\": 1060, \"height\": 270, \"tabOrder\": 19000}}], \"singleVisual\": {\"visualType\": \"scatterChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"Breakdown.Breakdown\", \"active\": true}], \"X\": [{\"queryRef\": \"_Measures.CPI\"}], \"Y\": [{\"queryRef\": \"_Measures.ROAS\"}], \"Size\": [{\"queryRef\": \"_Measures.Spend\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"Breakdown\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Breakdown\"}, \"Name\": \"Breakdown.Breakdown\", \"NativeReferenceName\": \"Breakdown\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CPI\"}, \"Name\": \"_Measures.CPI\", \"NativeReferenceName\": \"CPI\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'CPI vs ROAS (bubble = spend)'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Top-left = cheap installs and high return: scale. Bottom-right: cut.'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 865,
+          "z": 20000,
+          "width": 1060,
+          "height": 275,
+          "tabOrder": 20000,
+          "config": "{\"name\": \"cfc8ab7239b2443daaea\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 865, \"z\": 20000, \"width\": 1060, \"height\": 275, \"tabOrder\": 20000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"Breakdown.Breakdown\", \"active\": true}, {\"queryRef\": \"_Measures.Spend\"}, {\"queryRef\": \"_Measures.Installs\"}, {\"queryRef\": \"_Measures.CPI\"}, {\"queryRef\": \"_Measures.Purchases\"}, {\"queryRef\": \"_Measures.CPA\"}, {\"queryRef\": \"_Measures.Purchase Value\"}, {\"queryRef\": \"_Measures.ROAS\"}, {\"queryRef\": \"_Measures.CTR\"}, {\"queryRef\": \"_Measures.CVR\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"Breakdown\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Breakdown\"}, \"Name\": \"Breakdown.Breakdown\", \"NativeReferenceName\": \"Breakdown\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Installs\"}, \"Name\": \"_Measures.Installs\", \"NativeReferenceName\": \"Installs\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CPI\"}, \"Name\": \"_Measures.CPI\", \"NativeReferenceName\": \"CPI\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Purchases\"}, \"Name\": \"_Measures.Purchases\", \"NativeReferenceName\": \"Purchases\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CPA\"}, \"Name\": \"_Measures.CPA\", \"NativeReferenceName\": \"CPA\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Purchase Value\"}, \"Name\": \"_Measures.Purchase Value\", \"NativeReferenceName\": \"Purchase Value\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CTR\"}, \"Name\": \"_Measures.CTR\", \"NativeReferenceName\": \"CTR\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CVR\"}, \"Name\": \"_Measures.CVR\", \"NativeReferenceName\": \"CVR\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Breakdown table'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1095,
+          "y": 530,
+          "z": 21000,
+          "width": 485,
+          "height": 610,
+          "tabOrder": 21000,
+          "config": "{\"name\": \"ce677bd606544d909e6c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1095, \"y\": 530, \"z\": 21000, \"width\": 485, \"height\": 610, \"tabOrder\": 21000}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Insights & recommendations\", \"textStyle\": {\"fontSize\": \"12pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Overall: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"$1.61M spend from 01/11 to 06/12, CPI $3.44, ROAS 28%. Spend does not come back yet inside the platforms' short attribution window.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Platforms: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"Google has the best ROAS (31%) and the cheapest installs (CPI $3.11), Meta is close (30%, $3.48). TikTok is the weakest (ROAS 22%, CPI $3.83): first place to trim.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Geography: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"SEA installs cost $0.99 vs $8.63 in T1, at about the same ROAS (30% vs 28%). SEA buys volume cheaply without losing return; LATAM is cheap but returns least (21%).\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Objective: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"VALUE campaigns: ROAS 31%, CPI $5.15. INSTALL campaigns: ROAS 24%, CPI $2.38. Choose by goal: payers (VALUE) or reach (INSTALL).\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"How to read\", \"textStyle\": {\"fontSize\": \"12pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Conversions = purchases; installs are counted apart. ROAS = purchase value reported by each ad platform / spend.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Ads data is never joined with GA4: the ad platforms report about 210x more installs than GA4 first_open (different source and scale).\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Numbers in the notes: refresh of 07/12/2026.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#ffffff'\"}}}}}}}]}}}",
+          "filters": "[]"
+        }
+      ],
+      "config": "{\"objects\": {\"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#F2F2F2'\"}}}}}, \"transparency\": {\"expr\": {\"Literal\": {\"Value\": \"0D\"}}}}}]}}",
+      "displayOption": 2,
+      "width": 1600,
+      "height": 1150
+    },
+    {
+      "id": 1,
+      "name": "ads_optimization",
+      "displayName": "Ads Optimization",
+      "filters": "[]",
+      "ordinal": 1,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 8,
+          "z": 0,
+          "width": 760,
+          "height": 62,
+          "tabOrder": 0,
+          "config": "{\"name\": \"d4e74c754bc24c2698d9\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 8, \"z\": 0, \"width\": 760, \"height\": 62, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Ads Optimization\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Which ads to pause or scale, which audiences and creatives to buy\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 800,
+          "y": 12,
+          "z": 1000,
+          "width": 230,
+          "height": 58,
+          "tabOrder": 1000,
+          "config": "{\"name\": \"16865e6cc5974e959dc4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 800, \"y\": 12, \"z\": 1000, \"width\": 230, \"height\": 58, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"DimDate.Date\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimDate\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}, \"Name\": \"DimDate.Date\", \"NativeReferenceName\": \"Date\"}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Date'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1040,
+          "y": 12,
+          "z": 2000,
+          "width": 130,
+          "height": 58,
+          "tabOrder": 2000,
+          "config": "{\"name\": \"9c9ff6c2b9cb41d38549\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1040, \"y\": 12, \"z\": 2000, \"width\": 130, \"height\": 58, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"fact_ad.platform\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}, \"Name\": \"fact_ad.platform\", \"NativeReferenceName\": \"platform\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1180,
+          "y": 12,
+          "z": 3000,
+          "width": 130,
+          "height": 58,
+          "tabOrder": 3000,
+          "config": "{\"name\": \"3492843c56984ecca29d\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1180, \"y\": 12, \"z\": 3000, \"width\": 130, \"height\": 58, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"fact_ad.country_code\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"country_code\"}, \"Name\": \"fact_ad.country_code\", \"NativeReferenceName\": \"country_code\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"country_code\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Country'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1320,
+          "y": 12,
+          "z": 4000,
+          "width": 260,
+          "height": 58,
+          "tabOrder": 4000,
+          "config": "{\"name\": \"654bd51d03924efc95b5\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1320, \"y\": 12, \"z\": 4000, \"width\": 260, \"height\": 58, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"Min Spend.Min Spend\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"Min Spend\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Min Spend\"}, \"Name\": \"Min Spend.Min Spend\", \"NativeReferenceName\": \"Min Spend\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Min Spend\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Min spend to be ranked (empty = $500)'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 80,
+          "z": 5000,
+          "width": 775,
+          "height": 330,
+          "tabOrder": 5000,
+          "config": "{\"name\": \"4b7a2864ce134b77b3de\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 80, \"z\": 5000, \"width\": 775, \"height\": 330, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Best Rank\"}, {\"queryRef\": \"fact_ad.platform\"}, {\"queryRef\": \"fact_ad.ad_label\"}, {\"queryRef\": \"fact_ad.audience_type\"}, {\"queryRef\": \"fact_ad.creative_type\"}, {\"queryRef\": \"_Measures.Spend\"}, {\"queryRef\": \"_Measures.Purchase Value\"}, {\"queryRef\": \"_Measures.ROAS\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Best Rank\"}, \"Name\": \"_Measures.Best Rank\", \"NativeReferenceName\": \"Best Rank\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"platform\"}, \"Name\": \"fact_ad.platform\", \"NativeReferenceName\": \"platform\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ad_label\"}, \"Name\": \"fact_ad.ad_label\", \"NativeReferenceName\": \"ad_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"audience_type\"}, \"Name\": \"fact_ad.audience_type\", \"NativeReferenceName\": \"audience_type\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"creative_type\"}, \"Name\": \"fact_ad.creative_type\", \"NativeReferenceName\": \"creative_type\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Purchase Value\"}, \"Name\": \"_Measures.Purchase Value\", \"NativeReferenceName\": \"Purchase Value\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Best Rank\"}}}]}, \"columnProperties\": {\"_Measures.Best Rank\": {\"displayName\": \"#\"}, \"fact_ad.ad_label\": {\"displayName\": \"Ad\"}, \"fact_ad.audience_type\": {\"displayName\": \"Audience\"}, \"fact_ad.creative_type\": {\"displayName\": \"Creative\"}, \"_Measures.Purchase Value\": {\"displayName\": \"Revenue\"}}, \"objects\": {\"total\": [{\"properties\": {\"totals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Top 5 best ads per platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Highest ROAS among ads with spend \\u2265 min spend: candidates to scale'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[{\"name\": \"107b4c6ae2014c04bf76\", \"expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"Top5 Best Flag\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Top5 Best Flag\"}}, \"Right\": {\"Literal\": {\"Value\": \"1L\"}}}}}]}, \"type\": \"Advanced\", \"howCreated\": 1, \"isHiddenInViewMode\": false}]"
+        },
+        {
+          "x": 805,
+          "y": 80,
+          "z": 6000,
+          "width": 775,
+          "height": 330,
+          "tabOrder": 6000,
+          "config": "{\"name\": \"039c6689a9e643dcb52c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 805, \"y\": 80, \"z\": 6000, \"width\": 775, \"height\": 330, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Worst Rank\"}, {\"queryRef\": \"fact_ad.platform\"}, {\"queryRef\": \"fact_ad.ad_label\"}, {\"queryRef\": \"fact_ad.audience_type\"}, {\"queryRef\": \"fact_ad.creative_type\"}, {\"queryRef\": \"_Measures.Spend\"}, {\"queryRef\": \"_Measures.Purchase Value\"}, {\"queryRef\": \"_Measures.ROAS\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"fact_ad\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Worst Rank\"}, \"Name\": \"_Measures.Worst Rank\", \"NativeReferenceName\": \"Worst Rank\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"platform\"}, \"Name\": \"fact_ad.platform\", \"NativeReferenceName\": \"platform\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ad_label\"}, \"Name\": \"fact_ad.ad_label\", \"NativeReferenceName\": \"ad_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"audience_type\"}, \"Name\": \"fact_ad.audience_type\", \"NativeReferenceName\": \"audience_type\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"creative_type\"}, \"Name\": \"fact_ad.creative_type\", \"NativeReferenceName\": \"creative_type\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Purchase Value\"}, \"Name\": \"_Measures.Purchase Value\", \"NativeReferenceName\": \"Purchase Value\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Worst Rank\"}}}]}, \"columnProperties\": {\"_Measures.Worst Rank\": {\"displayName\": \"#\"}, \"fact_ad.ad_label\": {\"displayName\": \"Ad\"}, \"fact_ad.audience_type\": {\"displayName\": \"Audience\"}, \"fact_ad.creative_type\": {\"displayName\": \"Creative\"}, \"_Measures.Purchase Value\": {\"displayName\": \"Revenue\"}}, \"objects\": {\"total\": [{\"properties\": {\"totals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Top 5 worst ads per platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Lowest ROAS (revenue $0 first), then most spend: candidates to pause'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[{\"name\": \"86bafc6c5e2e437b9e92\", \"expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"Top5 Worst Flag\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"m\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"m\"}}, \"Property\": \"Top5 Worst Flag\"}}, \"Right\": {\"Literal\": {\"Value\": \"1L\"}}}}}]}, \"type\": \"Advanced\", \"howCreated\": 1, \"isHiddenInViewMode\": false}]"
+        },
+        {
+          "x": 20,
+          "y": 420,
+          "z": 7000,
+          "width": 370,
+          "height": 300,
+          "tabOrder": 7000,
+          "config": "{\"name\": \"2582355a48e5432bb010\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 420, \"z\": 7000, \"width\": 370, \"height\": 300, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"donutChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"fact_ad.audience_type\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Spend\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"audience_type\"}, \"Name\": \"fact_ad.audience_type\", \"NativeReferenceName\": \"audience_type\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"audience_type\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Broad'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f47230'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"audience_type\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Lookalike'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#00b894'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"audience_type\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Interest'\"}}}}}]}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"labelStyle\": {\"expr\": {\"Literal\": {\"Value\": \"'Category, percent of total'\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Spend share by audience'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 400,
+          "y": 420,
+          "z": 8000,
+          "width": 380,
+          "height": 300,
+          "tabOrder": 8000,
+          "config": "{\"name\": \"c9f1522c9b5d4482a556\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 400, \"y\": 420, \"z\": 8000, \"width\": 380, \"height\": 300, \"tabOrder\": 8000}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"fact_ad.audience_type\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.ROAS\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"audience_type\"}, \"Name\": \"fact_ad.audience_type\", \"NativeReferenceName\": \"audience_type\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'ROAS by audience'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 790,
+          "y": 420,
+          "z": 9000,
+          "width": 380,
+          "height": 300,
+          "tabOrder": 9000,
+          "config": "{\"name\": \"5a868aa93b8a49e99a2d\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 790, \"y\": 420, \"z\": 9000, \"width\": 380, \"height\": 300, \"tabOrder\": 9000}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"fact_ad.audience_type\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.CPI\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"audience_type\"}, \"Name\": \"fact_ad.audience_type\", \"NativeReferenceName\": \"audience_type\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CPI\"}, \"Name\": \"_Measures.CPI\", \"NativeReferenceName\": \"CPI\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CPI\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'CPI by audience'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Lower is better'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1180,
+          "y": 420,
+          "z": 10000,
+          "width": 400,
+          "height": 300,
+          "tabOrder": 10000,
+          "config": "{\"name\": \"9c4e5fa074884a7a9b3c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1180, \"y\": 420, \"z\": 10000, \"width\": 400, \"height\": 300, \"tabOrder\": 10000}}], \"singleVisual\": {\"visualType\": \"pivotTable\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Rows\": [{\"queryRef\": \"fact_ad.audience_type\", \"active\": true}], \"Columns\": [{\"queryRef\": \"fact_ad.platform\"}], \"Values\": [{\"queryRef\": \"_Measures.ROAS\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"audience_type\"}, \"Name\": \"fact_ad.audience_type\", \"NativeReferenceName\": \"audience_type\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}, \"Name\": \"fact_ad.platform\", \"NativeReferenceName\": \"platform\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}]}, \"objects\": {\"values\": [{\"properties\": {\"backColor\": {\"solid\": {\"color\": {\"expr\": {\"FillRule\": {\"Input\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"ROAS\"}}, \"FillRule\": {\"linearGradient2\": {\"min\": {\"color\": {\"Literal\": {\"Value\": \"'#ffffff'\"}}}, \"max\": {\"color\": {\"Literal\": {\"Value\": \"'#519ced'\"}}}, \"nullColoringStrategy\": {\"strategy\": {\"Literal\": {\"Value\": \"'asZero'\"}}}}}}}}}}}, \"selector\": {\"data\": [{\"dataViewWildcard\": {\"matchingOption\": 1}}], \"metadata\": \"_Measures.ROAS\"}}], \"subTotals\": [{\"properties\": {\"rowSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"columnSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'ROAS: audience \\u00d7 platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 730,
+          "z": 11000,
+          "width": 560,
+          "height": 285,
+          "tabOrder": 11000,
+          "config": "{\"name\": \"9965f45cd35c4e5ca256\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 730, \"z\": 11000, \"width\": 560, \"height\": 285, \"tabOrder\": 11000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"fact_ad.creative_type\", \"active\": true}, {\"queryRef\": \"_Measures.Spend\"}, {\"queryRef\": \"_Measures.Installs\"}, {\"queryRef\": \"_Measures.CPI\"}, {\"queryRef\": \"_Measures.Purchase Value\"}, {\"queryRef\": \"_Measures.ROAS\"}, {\"queryRef\": \"_Measures.Ads Count\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"creative_type\"}, \"Name\": \"fact_ad.creative_type\", \"NativeReferenceName\": \"creative_type\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Installs\"}, \"Name\": \"_Measures.Installs\", \"NativeReferenceName\": \"Installs\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"CPI\"}, \"Name\": \"_Measures.CPI\", \"NativeReferenceName\": \"CPI\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Purchase Value\"}, \"Name\": \"_Measures.Purchase Value\", \"NativeReferenceName\": \"Purchase Value\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Ads Count\"}, \"Name\": \"_Measures.Ads Count\", \"NativeReferenceName\": \"Ads Count\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}}}]}, \"columnProperties\": {\"fact_ad.creative_type\": {\"displayName\": \"Creative\"}, \"_Measures.Purchase Value\": {\"displayName\": \"Revenue\"}, \"_Measures.Ads Count\": {\"displayName\": \"Ads\"}}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Creative type'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'VID = video, PLAY = playable, IMG = image'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 590,
+          "y": 730,
+          "z": 12000,
+          "width": 990,
+          "height": 285,
+          "tabOrder": 12000,
+          "config": "{\"name\": \"f317c347c00542299caf\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 590, \"y\": 730, \"z\": 12000, \"width\": 990, \"height\": 285, \"tabOrder\": 12000}}], \"singleVisual\": {\"visualType\": \"scatterChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"fact_ad.ad_label\", \"active\": true}], \"Series\": [{\"queryRef\": \"fact_ad.audience_type\"}], \"X\": [{\"queryRef\": \"_Measures.Spend\"}], \"Y\": [{\"queryRef\": \"_Measures.ROAS\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"fact_ad\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"ad_label\"}, \"Name\": \"fact_ad.ad_label\", \"NativeReferenceName\": \"ad_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"audience_type\"}, \"Name\": \"fact_ad.audience_type\", \"NativeReferenceName\": \"audience_type\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Spend\"}, \"Name\": \"_Measures.Spend\", \"NativeReferenceName\": \"Spend\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ROAS\"}, \"Name\": \"_Measures.ROAS\", \"NativeReferenceName\": \"ROAS\"}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"audience_type\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Broad'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f47230'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"audience_type\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Lookalike'\"}}}}}]}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#00b894'\"}}}}}}, \"selector\": {\"data\": [{\"scopeId\": {\"Comparison\": {\"ComparisonKind\": 0, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"fact_ad\"}}, \"Property\": \"audience_type\"}}, \"Right\": {\"Literal\": {\"Value\": \"'Interest'\"}}}}}]}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Every ad: spend vs ROAS (colour = audience)'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Bottom-right = much spend, little return: cut. Top = scale.'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 1025,
+          "z": 13000,
+          "width": 1560,
+          "height": 115,
+          "tabOrder": 13000,
+          "config": "{\"name\": \"b06c7536c23a428cae9f\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 1025, \"z\": 13000, \"width\": 1560, \"height\": 115, \"tabOrder\": 13000}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Recommendations: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"move budget from IMG (ROAS 14%, CPI $7.95) to playables (ROAS 42%, CPI $2.50): all 15 best ads (top 5 of each platform) are PLAY ads. Lookalike returns as much as Broad (29.0% vs 29.3%) with cheaper installs ($3.10 vs $3.55); Interest is the weakest (23.0%, $4.39). Pause the worst list first.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Caveat: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"only 2 ads pass ROAS 100% (best 130%) and both spent under $500: luck on a small budget, which is why ranking needs a min spend (502 of 562 ads have \\u2265 $500). Among them the best is 93%, so 'best' means best among the ads, not profitable. ROAS is reported by the platform in a short window.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Numbers in the notes: refresh of 07/12/2026.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#ffffff'\"}}}}}}}]}}}",
+          "filters": "[]"
+        }
+      ],
+      "config": "{\"objects\": {\"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#F2F2F2'\"}}}}}, \"transparency\": {\"expr\": {\"Literal\": {\"Value\": \"0D\"}}}}}]}}",
+      "displayOption": 2,
+      "width": 1600,
+      "height": 1150
+    },
+    {
+      "id": 2,
+      "name": "engagement",
+      "displayName": "Engagement & Retention",
+      "filters": "[]",
+      "ordinal": 2,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 8,
+          "z": 0,
+          "width": 760,
+          "height": 62,
+          "tabOrder": 0,
+          "config": "{\"name\": \"04a21c41ecb74157ade2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 8, \"z\": 0, \"width\": 760, \"height\": 62, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Engagement & Retention\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Candy game (GA4) \\u2014 do players come back, and where do they get stuck?\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1110,
+          "y": 12,
+          "z": 1000,
+          "width": 300,
+          "height": 58,
+          "tabOrder": 1000,
+          "config": "{\"name\": \"18360e168a6643da94fb\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1110, \"y\": 12, \"z\": 1000, \"width\": 300, \"height\": 58, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"DimDate.Date\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimDate\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}, \"Name\": \"DimDate.Date\", \"NativeReferenceName\": \"Date\"}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Date'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1420,
+          "y": 12,
+          "z": 2000,
+          "width": 160,
+          "height": 58,
+          "tabOrder": 2000,
+          "config": "{\"name\": \"830caf52502e4a069b74\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1420, \"y\": 12, \"z\": 2000, \"width\": 160, \"height\": 58, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"dim_user.platform\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"dim_user\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}, \"Name\": \"dim_user.platform\", \"NativeReferenceName\": \"platform\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20.0,
+          "y": 80,
+          "z": 3000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 3000,
+          "config": "{\"name\": \"4ed3498a28f748ccb2ff\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20.0, \"y\": 80, \"z\": 3000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.DAU (avg)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"DAU (avg)\"}, \"Name\": \"_Measures.DAU (avg)\", \"NativeReferenceName\": \"DAU (avg)\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 244.3,
+          "y": 80,
+          "z": 4000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 4000,
+          "config": "{\"name\": \"0a235cd9bd3846c8b84e\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 244.3, \"y\": 80, \"z\": 4000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.New Installs / Day\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"New Installs / Day\"}, \"Name\": \"_Measures.New Installs / Day\", \"NativeReferenceName\": \"New Installs / Day\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 468.6,
+          "y": 80,
+          "z": 5000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 5000,
+          "config": "{\"name\": \"797997e6ce9642a4a42d\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 468.6, \"y\": 80, \"z\": 5000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Sessions / DAU\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Sessions / DAU\"}, \"Name\": \"_Measures.Sessions / DAU\", \"NativeReferenceName\": \"Sessions / DAU\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 692.9,
+          "y": 80,
+          "z": 6000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 6000,
+          "config": "{\"name\": \"3612cf26b58f4ce4b9a9\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 692.9, \"y\": 80, \"z\": 6000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Active Days / User\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Active Days / User\"}, \"Name\": \"_Measures.Active Days / User\", \"NativeReferenceName\": \"Active Days / User\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 917.1,
+          "y": 80,
+          "z": 7000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 7000,
+          "config": "{\"name\": \"c8b7d0807f6a4357bb2f\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 917.1, \"y\": 80, \"z\": 7000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.D1 Retention\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"D1 Retention\"}, \"Name\": \"_Measures.D1 Retention\", \"NativeReferenceName\": \"D1 Retention\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1141.4,
+          "y": 80,
+          "z": 8000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 8000,
+          "config": "{\"name\": \"a4b73e7e3b354a6587ce\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1141.4, \"y\": 80, \"z\": 8000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 8000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.D7 Retention\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"D7 Retention\"}, \"Name\": \"_Measures.D7 Retention\", \"NativeReferenceName\": \"D7 Retention\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1365.7,
+          "y": 80,
+          "z": 9000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 9000,
+          "config": "{\"name\": \"3e880c1571744d94994a\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1365.7, \"y\": 80, \"z\": 9000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 9000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Win Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Win Rate\"}, \"Name\": \"_Measures.Win Rate\", \"NativeReferenceName\": \"Win Rate\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 185,
+          "z": 10000,
+          "width": 1000,
+          "height": 320,
+          "tabOrder": 10000,
+          "config": "{\"name\": \"132bd125c1264e83908b\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 185, \"z\": 10000, \"width\": 1000, \"height\": 320, \"tabOrder\": 10000}}], \"singleVisual\": {\"visualType\": \"columnChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"DimDate.Date\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.DAU Returning Users\"}, {\"queryRef\": \"_Measures.DAU New Users\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimDate\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}, \"Name\": \"DimDate.Date\", \"NativeReferenceName\": \"Date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"DAU Returning Users\"}, \"Name\": \"_Measures.DAU Returning Users\", \"NativeReferenceName\": \"DAU Returning Users\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"DAU New Users\"}, \"Name\": \"_Measures.DAU New Users\", \"NativeReferenceName\": \"DAU New Users\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}}}]}, \"columnProperties\": {\"_Measures.DAU Returning Users\": {\"displayName\": \"Returning\"}, \"_Measures.DAU New Users\": {\"displayName\": \"New\"}}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}, \"selector\": {\"metadata\": \"_Measures.DAU Returning Users\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f47230'\"}}}}}}, \"selector\": {\"metadata\": \"_Measures.DAU New Users\"}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Daily active users: returning vs new'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'New = active on their install day'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1030,
+          "y": 185,
+          "z": 11000,
+          "width": 550,
+          "height": 320,
+          "tabOrder": 11000,
+          "config": "{\"name\": \"230b897aa56b4d0dbb1b\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1030, \"y\": 185, \"z\": 11000, \"width\": 550, \"height\": 320, \"tabOrder\": 11000}}], \"singleVisual\": {\"visualType\": \"barChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"session_start.app_version\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Sessions\"}], \"Series\": [{\"queryRef\": \"session_start.platform\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"session_start\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"app_version\"}, \"Name\": \"session_start.app_version\", \"NativeReferenceName\": \"app_version\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Sessions\"}, \"Name\": \"_Measures.Sessions\", \"NativeReferenceName\": \"Sessions\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}, \"Name\": \"session_start.platform\", \"NativeReferenceName\": \"platform\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Sessions\"}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Sessions by app version'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 520,
+          "z": 12000,
+          "width": 760,
+          "height": 400,
+          "tabOrder": 12000,
+          "config": "{\"name\": \"11bb83bf589e4eb6b12f\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 520, \"z\": 12000, \"width\": 760, \"height\": 400, \"tabOrder\": 12000}}], \"singleVisual\": {\"visualType\": \"pivotTable\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Rows\": [{\"queryRef\": \"dim_user.cohort_label\", \"active\": true}], \"Columns\": [{\"queryRef\": \"CohortDay.Day Label\"}], \"Values\": [{\"queryRef\": \"_Measures.Retention %\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"dim_user\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"CohortDay\", \"Type\": 0}, {\"Name\": \"t2\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"cohort_label\"}, \"Name\": \"dim_user.cohort_label\", \"NativeReferenceName\": \"cohort_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Day Label\"}, \"Name\": \"CohortDay.Day Label\", \"NativeReferenceName\": \"Day Label\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t2\"}}, \"Property\": \"Retention %\"}, \"Name\": \"_Measures.Retention %\", \"NativeReferenceName\": \"Retention %\"}]}, \"objects\": {\"values\": [{\"properties\": {\"backColor\": {\"solid\": {\"color\": {\"expr\": {\"FillRule\": {\"Input\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"Retention %\"}}, \"FillRule\": {\"linearGradient2\": {\"min\": {\"color\": {\"Literal\": {\"Value\": \"'#ffffff'\"}}}, \"max\": {\"color\": {\"Literal\": {\"Value\": \"'#519ced'\"}}}, \"nullColoringStrategy\": {\"strategy\": {\"Literal\": {\"Value\": \"'asZero'\"}}}}}}}}}}}, \"selector\": {\"data\": [{\"dataViewWildcard\": {\"matchingOption\": 1}}], \"metadata\": \"_Measures.Retention %\"}}], \"subTotals\": [{\"properties\": {\"rowSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"columnSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Retention by install week'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'% of the cohort active n days after install \\u00b7 empty = cohort too young'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 790,
+          "y": 520,
+          "z": 13000,
+          "width": 790,
+          "height": 195,
+          "tabOrder": 13000,
+          "config": "{\"name\": \"a502849c744443548f79\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 790, \"y\": 520, \"z\": 13000, \"width\": 790, \"height\": 195, \"tabOrder\": 13000}}], \"singleVisual\": {\"visualType\": \"clusteredColumnChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"DimLevel.level\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Level Players\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimLevel\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"level\"}, \"Name\": \"DimLevel.level\", \"NativeReferenceName\": \"level\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Level Players\"}, \"Name\": \"_Measures.Level Players\", \"NativeReferenceName\": \"Level Players\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"level\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Players reaching each level (levels 1-50)'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}",
+          "filters": "[{\"name\": \"2f6968a5f5e546f2b1b0\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"DimLevel\"}}, \"Property\": \"level\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"DimLevel\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"Comparison\": {\"ComparisonKind\": 4, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"level\"}}, \"Right\": {\"Literal\": {\"Value\": \"50L\"}}}}}]}, \"type\": \"Advanced\", \"howCreated\": 1, \"isHiddenInViewMode\": false}]"
+        },
+        {
+          "x": 790,
+          "y": 725,
+          "z": 14000,
+          "width": 790,
+          "height": 195,
+          "tabOrder": 14000,
+          "config": "{\"name\": \"42c6478a052743b8a48b\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 790, \"y\": 725, \"z\": 14000, \"width\": 790, \"height\": 195, \"tabOrder\": 14000}}], \"singleVisual\": {\"visualType\": \"lineChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"DimLevel.level\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Win Rate\"}, {\"queryRef\": \"_Measures.Level Drop-off\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimLevel\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"level\"}, \"Name\": \"DimLevel.level\", \"NativeReferenceName\": \"level\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Win Rate\"}, \"Name\": \"_Measures.Win Rate\", \"NativeReferenceName\": \"Win Rate\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Level Drop-off\"}, \"Name\": \"_Measures.Level Drop-off\", \"NativeReferenceName\": \"Level Drop-off\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"level\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}, \"selector\": {\"metadata\": \"_Measures.Win Rate\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f47230'\"}}}}}}, \"selector\": {\"metadata\": \"_Measures.Level Drop-off\"}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Win rate and drop-off by level (levels 1-50)'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Drop-off = players who never start the next level'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[{\"name\": \"f0aacc7ec5df48df9bbc\", \"expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"DimLevel\"}}, \"Property\": \"level\"}}, \"filter\": {\"Version\": 2, \"From\": [{\"Name\": \"d\", \"Entity\": \"DimLevel\", \"Type\": 0}], \"Where\": [{\"Condition\": {\"Comparison\": {\"ComparisonKind\": 4, \"Left\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"d\"}}, \"Property\": \"level\"}}, \"Right\": {\"Literal\": {\"Value\": \"50L\"}}}}}]}, \"type\": \"Advanced\", \"howCreated\": 1, \"isHiddenInViewMode\": false}]"
+        },
+        {
+          "x": 20,
+          "y": 930,
+          "z": 15000,
+          "width": 1560,
+          "height": 210,
+          "tabOrder": 15000,
+          "config": "{\"name\": \"2a0983c249a44da4a9f2\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 930, \"z\": 15000, \"width\": 1560, \"height\": 210, \"tabOrder\": 15000}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Insights\", \"textStyle\": {\"fontSize\": \"12pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Activity: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"about 309 daily active users, 1.76 sessions each, about 53 new users per day.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Levels: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"overall win rate 48%. Level 44 is the wall: win rate 14% and 36% of its players never start level 45. Rebalance it. Level 1 loses 22% of starters: check the onboarding.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"\\u26a0 Data check: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"D7 retention (72%) is far above D1 (4%), which never happens in a real game. About 80% of users come back exactly 7 days later, and user_first_touch_timestamp also moves by 7 days: the source (instructor's GA4 copy) replays one week of data with shifted dates. The retention table shows the method; its numbers do not describe real player behaviour.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Numbers in the notes: refresh of 07/12/2026.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#ffffff'\"}}}}}}}]}}}",
+          "filters": "[]"
+        }
+      ],
+      "config": "{\"objects\": {\"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#F2F2F2'\"}}}}}, \"transparency\": {\"expr\": {\"Literal\": {\"Value\": \"0D\"}}}}}]}}",
+      "displayOption": 2,
+      "width": 1600,
+      "height": 1150
+    },
+    {
+      "id": 3,
+      "name": "monetization",
+      "displayName": "Monetization & User Value",
+      "filters": "[]",
+      "ordinal": 3,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 8,
+          "z": 0,
+          "width": 760,
+          "height": 62,
+          "tabOrder": 0,
+          "config": "{\"name\": \"d2bf25f57bf74b0b8a11\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 8, \"z\": 0, \"width\": 760, \"height\": 62, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Monetization & User Value\", \"textStyle\": {\"fontSize\": \"18pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Where the money comes from, from whom, and what a new user is worth after n days\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 820,
+          "y": 12,
+          "z": 1000,
+          "width": 250,
+          "height": 58,
+          "tabOrder": 1000,
+          "config": "{\"name\": \"28589da028a84c10b0c4\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 820, \"y\": 12, \"z\": 1000, \"width\": 250, \"height\": 58, \"tabOrder\": 1000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"DimDate.Date\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimDate\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}, \"Name\": \"DimDate.Date\", \"NativeReferenceName\": \"Date\"}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Between'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Date'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1080,
+          "y": 12,
+          "z": 2000,
+          "width": 150,
+          "height": 58,
+          "tabOrder": 2000,
+          "config": "{\"name\": \"d78a0f87bc394301931c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1080, \"y\": 12, \"z\": 2000, \"width\": 150, \"height\": 58, \"tabOrder\": 2000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"dim_user.platform\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"dim_user\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}, \"Name\": \"dim_user.platform\", \"NativeReferenceName\": \"platform\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"platform\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Platform'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1240,
+          "y": 12,
+          "z": 3000,
+          "width": 160,
+          "height": 58,
+          "tabOrder": 3000,
+          "config": "{\"name\": \"cb598eebd78c47ec91c1\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1240, \"y\": 12, \"z\": 3000, \"width\": 160, \"height\": 58, \"tabOrder\": 3000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"dim_user.rfm_segment\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"dim_user\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"rfm_segment\"}, \"Name\": \"dim_user.rfm_segment\", \"NativeReferenceName\": \"rfm_segment\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"rfm_segment\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'RFM segment'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1410,
+          "y": 12,
+          "z": 4000,
+          "width": 170,
+          "height": 58,
+          "tabOrder": 4000,
+          "config": "{\"name\": \"a2544cf43ce5428eaeb6\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1410, \"y\": 12, \"z\": 4000, \"width\": 170, \"height\": 58, \"tabOrder\": 4000}}], \"singleVisual\": {\"visualType\": \"slicer\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"dim_user.revenue_group\", \"active\": true}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"dim_user\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"revenue_group\"}, \"Name\": \"dim_user.revenue_group\", \"NativeReferenceName\": \"revenue_group\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"revenue_group\"}}}]}, \"objects\": {\"data\": [{\"properties\": {\"mode\": {\"expr\": {\"Literal\": {\"Value\": \"'Dropdown'\"}}}}}], \"selection\": [{\"properties\": {\"singleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"strictSingleSelect\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"selectAllCheckboxEnabled\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"header\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Whale check'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20.0,
+          "y": 80,
+          "z": 5000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 5000,
+          "config": "{\"name\": \"732b3f3791404034ab18\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20.0, \"y\": 80, \"z\": 5000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 5000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Total Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Total Revenue\"}, \"Name\": \"_Measures.Total Revenue\", \"NativeReferenceName\": \"Total Revenue\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 244.3,
+          "y": 80,
+          "z": 6000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 6000,
+          "config": "{\"name\": \"34fb9dc2f6144922a52d\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 244.3, \"y\": 80, \"z\": 6000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 6000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.IAP Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"IAP Revenue\"}, \"Name\": \"_Measures.IAP Revenue\", \"NativeReferenceName\": \"IAP Revenue\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 468.6,
+          "y": 80,
+          "z": 7000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 7000,
+          "config": "{\"name\": \"afc968fbd73b4aeeb7db\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 468.6, \"y\": 80, \"z\": 7000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 7000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Ad Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Ad Revenue\"}, \"Name\": \"_Measures.Ad Revenue\", \"NativeReferenceName\": \"Ad Revenue\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 692.9,
+          "y": 80,
+          "z": 8000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 8000,
+          "config": "{\"name\": \"deb40900ed6c40d89506\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 692.9, \"y\": 80, \"z\": 8000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 8000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.ARPDAU\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"ARPDAU\"}, \"Name\": \"_Measures.ARPDAU\", \"NativeReferenceName\": \"ARPDAU\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 917.1,
+          "y": 80,
+          "z": 9000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 9000,
+          "config": "{\"name\": \"9b9ae85e8bec48438a40\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 917.1, \"y\": 80, \"z\": 9000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 9000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.Buyer Rate\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Buyer Rate\"}, \"Name\": \"_Measures.Buyer Rate\", \"NativeReferenceName\": \"Buyer Rate\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1141.4,
+          "y": 80,
+          "z": 10000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 10000,
+          "config": "{\"name\": \"bb44fee176c3455184cc\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1141.4, \"y\": 80, \"z\": 10000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 10000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.ARPPU\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"ARPPU\"}, \"Name\": \"_Measures.ARPPU\", \"NativeReferenceName\": \"ARPPU\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1365.7,
+          "y": 80,
+          "z": 11000,
+          "width": 214.3,
+          "height": 90,
+          "tabOrder": 11000,
+          "config": "{\"name\": \"12b8d222a97d46c19aee\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1365.7, \"y\": 80, \"z\": 11000, \"width\": 214.3, \"height\": 90, \"tabOrder\": 11000}}], \"singleVisual\": {\"visualType\": \"card\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"_Measures.eCPM\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"eCPM\"}, \"Name\": \"_Measures.eCPM\", \"NativeReferenceName\": \"eCPM\"}]}, \"objects\": {\"labels\": [{\"properties\": {\"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"20.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#191919'\"}}}}}}}], \"categoryLabels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"10.0D\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 185,
+          "z": 12000,
+          "width": 720,
+          "height": 320,
+          "tabOrder": 12000,
+          "config": "{\"name\": \"d4a3bf499adb4a9581fc\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 185, \"z\": 12000, \"width\": 720, \"height\": 320, \"tabOrder\": 12000}}], \"singleVisual\": {\"visualType\": \"columnChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"DimDate.Date\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.IAP Revenue\"}, {\"queryRef\": \"_Measures.Ad Revenue\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"DimDate\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}, \"Name\": \"DimDate.Date\", \"NativeReferenceName\": \"Date\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"IAP Revenue\"}, \"Name\": \"_Measures.IAP Revenue\", \"NativeReferenceName\": \"IAP Revenue\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Ad Revenue\"}, \"Name\": \"_Measures.Ad Revenue\", \"NativeReferenceName\": \"Ad Revenue\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"Date\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}, \"selector\": {\"metadata\": \"_Measures.IAP Revenue\"}}, {\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f47230'\"}}}}}}, \"selector\": {\"metadata\": \"_Measures.Ad Revenue\"}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Revenue by day: IAP vs in-game ads'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 750,
+          "y": 185,
+          "z": 13000,
+          "width": 400,
+          "height": 320,
+          "tabOrder": 13000,
+          "config": "{\"name\": \"323c56e3e8274c3f971c\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 750, \"y\": 185, \"z\": 13000, \"width\": 400, \"height\": 320, \"tabOrder\": 13000}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"in_app_purchase.product_id\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.IAP Revenue\"}], \"Tooltips\": [{\"queryRef\": \"_Measures.Buyers\"}, {\"queryRef\": \"_Measures.IAP Purchases\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"in_app_purchase\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"product_id\"}, \"Name\": \"in_app_purchase.product_id\", \"NativeReferenceName\": \"product_id\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"IAP Revenue\"}, \"Name\": \"_Measures.IAP Revenue\", \"NativeReferenceName\": \"IAP Revenue\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Buyers\"}, \"Name\": \"_Measures.Buyers\", \"NativeReferenceName\": \"Buyers\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"IAP Purchases\"}, \"Name\": \"_Measures.IAP Purchases\", \"NativeReferenceName\": \"IAP Purchases\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"IAP Revenue\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#257de0'\"}}}}}}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'IAP revenue by product'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Hover: buyers, purchases'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 1160,
+          "y": 185,
+          "z": 14000,
+          "width": 420,
+          "height": 320,
+          "tabOrder": 14000,
+          "config": "{\"name\": \"8d324c631ffa44b98117\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 1160, \"y\": 185, \"z\": 14000, \"width\": 420, \"height\": 320, \"tabOrder\": 14000}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Category\": [{\"queryRef\": \"ad_impression.ad_format\", \"active\": true}], \"Y\": [{\"queryRef\": \"_Measures.Ad Revenue\"}], \"Tooltips\": [{\"queryRef\": \"_Measures.eCPM\"}, {\"queryRef\": \"_Measures.Ad Impressions\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"ad_impression\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"ad_format\"}, \"Name\": \"ad_impression.ad_format\", \"NativeReferenceName\": \"ad_format\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Ad Revenue\"}, \"Name\": \"_Measures.Ad Revenue\", \"NativeReferenceName\": \"Ad Revenue\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"eCPM\"}, \"Name\": \"_Measures.eCPM\", \"NativeReferenceName\": \"eCPM\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Ad Impressions\"}, \"Name\": \"_Measures.Ad Impressions\", \"NativeReferenceName\": \"Ad Impressions\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Ad Revenue\"}}}]}, \"objects\": {\"dataPoint\": [{\"properties\": {\"fill\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#f47230'\"}}}}}}}], \"labels\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Ad revenue by format'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Hover: eCPM, impressions'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 520,
+          "z": 15000,
+          "width": 760,
+          "height": 400,
+          "tabOrder": 15000,
+          "config": "{\"name\": \"198b845ea86f498f984a\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 520, \"z\": 15000, \"width\": 760, \"height\": 400, \"tabOrder\": 15000}}], \"singleVisual\": {\"visualType\": \"pivotTable\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Rows\": [{\"queryRef\": \"dim_user.cohort_label\", \"active\": true}], \"Columns\": [{\"queryRef\": \"CohortDay.Day Label\"}], \"Values\": [{\"queryRef\": \"_Measures.LTV (cumulative)\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"dim_user\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"CohortDay\", \"Type\": 0}, {\"Name\": \"t2\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"cohort_label\"}, \"Name\": \"dim_user.cohort_label\", \"NativeReferenceName\": \"cohort_label\"}, {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Day Label\"}, \"Name\": \"CohortDay.Day Label\", \"NativeReferenceName\": \"Day Label\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t2\"}}, \"Property\": \"LTV (cumulative)\"}, \"Name\": \"_Measures.LTV (cumulative)\", \"NativeReferenceName\": \"LTV (cumulative)\"}]}, \"objects\": {\"values\": [{\"properties\": {\"backColor\": {\"solid\": {\"color\": {\"expr\": {\"FillRule\": {\"Input\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Entity\": \"_Measures\"}}, \"Property\": \"LTV (cumulative)\"}}, \"FillRule\": {\"linearGradient2\": {\"min\": {\"color\": {\"Literal\": {\"Value\": \"'#ffffff'\"}}}, \"max\": {\"color\": {\"Literal\": {\"Value\": \"'#519ced'\"}}}, \"nullColoringStrategy\": {\"strategy\": {\"Literal\": {\"Value\": \"'asZero'\"}}}}}}}}}}}, \"selector\": {\"data\": [{\"dataViewWildcard\": {\"matchingOption\": 1}}], \"metadata\": \"_Measures.LTV (cumulative)\"}}], \"subTotals\": [{\"properties\": {\"rowSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}, \"columnSubtotals\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Observed LTV by install week (IAP + ads per user)'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Cumulative revenue per new user from install to day n \\u00b7 use ''Whale check'' to drop the top 1%'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 790,
+          "y": 520,
+          "z": 16000,
+          "width": 790,
+          "height": 400,
+          "tabOrder": 16000,
+          "config": "{\"name\": \"cbf5d6dc94534ad5be10\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 790, \"y\": 520, \"z\": 16000, \"width\": 790, \"height\": 400, \"tabOrder\": 16000}}], \"singleVisual\": {\"visualType\": \"tableEx\", \"drillFilterOtherVisuals\": true, \"projections\": {\"Values\": [{\"queryRef\": \"dim_user.rfm_segment\", \"active\": true}, {\"queryRef\": \"_Measures.Users\"}, {\"queryRef\": \"_Measures.User Revenue\"}, {\"queryRef\": \"_Measures.User Revenue Share\"}, {\"queryRef\": \"_Measures.ARPU (all-time)\"}, {\"queryRef\": \"_Measures.Avg Recency (days)\"}, {\"queryRef\": \"_Measures.Avg Active Days\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"t0\", \"Entity\": \"dim_user\", \"Type\": 0}, {\"Name\": \"t1\", \"Entity\": \"_Measures\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"rfm_segment\"}, \"Name\": \"dim_user.rfm_segment\", \"NativeReferenceName\": \"rfm_segment\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Users\"}, \"Name\": \"_Measures.Users\", \"NativeReferenceName\": \"Users\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"User Revenue\"}, \"Name\": \"_Measures.User Revenue\", \"NativeReferenceName\": \"User Revenue\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"User Revenue Share\"}, \"Name\": \"_Measures.User Revenue Share\", \"NativeReferenceName\": \"User Revenue Share\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"ARPU (all-time)\"}, \"Name\": \"_Measures.ARPU (all-time)\", \"NativeReferenceName\": \"ARPU (all-time)\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Avg Recency (days)\"}, \"Name\": \"_Measures.Avg Recency (days)\", \"NativeReferenceName\": \"Avg Recency (days)\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t1\"}}, \"Property\": \"Avg Active Days\"}, \"Name\": \"_Measures.Avg Active Days\", \"NativeReferenceName\": \"Avg Active Days\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"t0\"}}, \"Property\": \"rfm_segment\"}}}]}, \"columnProperties\": {\"dim_user.rfm_segment\": {\"displayName\": \"Segment\"}, \"_Measures.User Revenue\": {\"displayName\": \"Revenue\"}, \"_Measures.User Revenue Share\": {\"displayName\": \"% revenue\"}, \"_Measures.ARPU (all-time)\": {\"displayName\": \"ARPU\"}}, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'RFM segments (all-time, all users)'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"11.0D\"}}}, \"bold\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}}}], \"subTitle\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'R = days since last active \\u00b7 F = active days \\u00b7 M = IAP + ad revenue'\"}}}, \"fontSize\": {\"expr\": {\"Literal\": {\"Value\": \"9.0D\"}}}, \"fontColor\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#666666'\"}}}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 930,
+          "z": 17000,
+          "width": 1560,
+          "height": 210,
+          "tabOrder": 17000,
+          "config": "{\"name\": \"f77a7f3859574df591a0\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 930, \"z\": 17000, \"width\": 1560, \"height\": 210, \"tabOrder\": 17000}}], \"singleVisual\": {\"visualType\": \"textbox\", \"drillFilterOtherVisuals\": true, \"objects\": {\"general\": [{\"properties\": {\"paragraphs\": [{\"textRuns\": [{\"value\": \"Insights\", \"textStyle\": {\"fontSize\": \"12pt\", \"fontWeight\": \"bold\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Mix: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"$7.26K revenue: 60% from in-game ads ($4.34K), 40% from IAP ($2.91K). ARPDAU $0.65. 3.8% of active users buy (83 buyers), $35 each.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Ads: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"rewarded ads earn $141 eCPM vs $0.45 for banners. Rewarded makes 65% of ad revenue from 3.5% of impressions: add rewarded placements (claim_extra_reward is the best).\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Users: \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"revenue is concentrated. The top 1% (25 users) make 39% of it; VIP (231 users) make 79%. Keep VIPs engaged and send a win-back offer to the 22 'VIP at risk' users (inactive about 17 days).\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"\\u26a0 \", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\", \"fontWeight\": \"bold\"}}, {\"value\": \"LTV is observed revenue only, not a lifetime prediction, and the source replays one week of data (see Engagement): read the method, not the level.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#191919\"}}]}, {\"textRuns\": [{\"value\": \"Numbers in the notes: refresh of 07/12/2026.\", \"textStyle\": {\"fontSize\": \"10pt\", \"color\": \"#666666\"}}]}]}}]}, \"vcObjects\": {\"background\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#ffffff'\"}}}}}}}]}}}",
+          "filters": "[]"
+        }
+      ],
+      "config": "{\"objects\": {\"background\": [{\"properties\": {\"color\": {\"solid\": {\"color\": {\"expr\": {\"Literal\": {\"Value\": \"'#F2F2F2'\"}}}}}, \"transparency\": {\"expr\": {\"Literal\": {\"Value\": \"0D\"}}}}}]}}",
+      "displayOption": 2,
+      "width": 1600,
+      "height": 1150
+    }
+  ],
+  "config": "{\"version\": \"5.71\", \"themeCollection\": {\"baseTheme\": {\"name\": \"CY25SU11\", \"type\": 2, \"version\": {\"visual\": \"2.4.0\", \"report\": \"3.0.0\", \"page\": \"2.3.0\"}}}, \"activeSectionIndex\": 0, \"defaultDrillFilterOtherVisuals\": true, \"linguisticSchemaSyncVersion\": 2, \"settings\": {\"useNewFilterPaneExperience\": true, \"allowChangeFilterTypes\": true, \"useStylableVisualContainerHeader\": true, \"queryLimitOption\": 6, \"exportDataMode\": 1, \"useDefaultAggregateDisplayName\": true, \"useEnhancedTooltips\": true}, \"objects\": {\"outspacePane\": [{\"properties\": {\"expanded\": {\"expr\": {\"Literal\": {\"Value\": \"false\"}}}}}]}}",
+  "layoutOptimization": 0,
+  "publicCustomVisuals": []
+}
