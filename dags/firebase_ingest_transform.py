@@ -2,7 +2,7 @@
 ### firebase_ingest_transform
 
 GA4 / Firebase events of Candy Crush Saga (instructor's project, read only) -> BigQuery
-`bronze.events_intraday_YYYYMMDD` -> `silver.flat_event_YYYYMMDD` -> `gold.event_<name>_YYYYMMDD`,
+`bronze.events_intraday_YYYYMMDD` -> `silver.flat_event_YYYYMMDD` -> `gold.event_<name>` (partitioned),
 every day at 07:30 (Vietnam time): the source's new table lands at about 07:15 (00:15 UTC).
 
 ```
@@ -22,9 +22,12 @@ resolve_run_date -> extract_events -> check_rows -> silver_flat_event -> gold_ev
   bronze days not yet in silver. Red (ASSERT in the SQL) when silver's rows + bronze's duplicated
   rows differ from bronze's rows.
 - **gold_event_tables**: one table per event of `sql/candycrushsaga_event_table.json` (Lab_2's
-  list, 25 events) and day, with that event's columns (add an event there to get its table, past
-  days included).
-  Red when a table's rows differ from that event's rows in silver.
+  list, 25 events), `gold.event_<name>`, partitioned by `table_date` (the day of the source table,
+  so one partition = one bronze / silver table) and clustered by user_pseudo_id. Per event, one
+  transaction replaces this run's days (DELETE + INSERT from `silver.flat_event_*`). 25 tables
+  whatever the number of days, so a query (e.g. Power BI) reads 1 table per event, not 1 per day.
+  An event with no table yet (just added to the JSON, or dropped to change its columns) gets every
+  silver day. Red when an event's rows per day differ from silver.
 - **notify_done**: only after gold passes: bronze, silver and gold totals -> Discord. A task that
   fails for good posts its own error to Discord (alert_failure).
 
@@ -40,7 +43,6 @@ from pathlib import Path
 
 import pendulum
 from airflow.sdk import DAG, Param, task
-from google.cloud import bigquery
 
 DAGS = Path(__file__).resolve().parent
 sys.path.insert(0, str(DAGS))  # this folder: `common`, `load`, `notify` imports
@@ -191,10 +193,13 @@ with DAG(
 
     @task
     def gold_event_tables(silver):
-        """silver.flat_event_<day> -> gold.event_<name>_<day>, one table per event of
-        sql/candycrushsaga_event_table.json, then rows of each table = that event's rows in silver.
-        Tables are created one by one; a retry only redoes the tables still missing.
-        Days = silver's days + silver days missing a gold table (e.g. an event just added to the JSON).
+        """silver.flat_event_<day> -> gold.event_<name>, one table per event of
+        sql/candycrushsaga_event_table.json, partitioned by table_date (= the silver table's day).
+        Per event, one script: DELETE these days + INSERT them from silver, in a transaction, so a
+        retry or a rerun replaces the same days and never adds them twice.
+        Days = silver's days of this run; an event with no gold table yet gets every silver day.
+        Columns of an event changed in the JSON -> drop gold.event_<name>, the next run rebuilds it.
+        Check: rows per event and day in gold = that event's rows in silver.
         -> {"first_open": 294, "session_start": 3108, ...}  (rows over these days)
         """
         client = get_client()
@@ -202,41 +207,60 @@ with DAG(
         events = json.loads(GOLD_EVENTS.read_text())
         names = [e["event_name"] for e in events]
         gold_tables = {t.table_id for t in client.list_tables(f"{PROJECT_ID}.gold")}
-        silver_days = day_tables(client, f"{PROJECT_ID}.silver", "flat_event_")
-        missing = [d for d in silver_days if any(f"event_{n}_{d}" not in gold_tables for n in names)]
-        todo = sorted(set(silver["days"]) | set(missing))
-        print(f"gold: {len(silver['days'])} days from silver + {len(missing)} missing in gold "
-              f"-> {len(todo)} days x {len(names)} events")
+        new = [n for n in names if f"event_{n}" not in gold_tables]
+        silver_days = day_tables(client, f"{PROJECT_ID}.silver", "flat_event_") if new else []
+        all_days = sorted(set(silver["days"]) | set(silver_days))
+        print(f"gold: {len(silver['days'])} days from silver x {len(names)} events"
+              + (f"; no table yet for {new}: every silver day ({len(silver_days)})" if new else ""))
 
-        rows, mismatched = {n: 0 for n in names}, []
-        in_list = ", ".join(f"'{n}'" for n in names)
-        job_config = bigquery.QueryJobConfig(labels={"dag": DAG_ID, "task": "gold_event_tables"})
-        for day in todo:
-            source = f"{PROJECT_ID}.silver.flat_event_{day}"
-            for e in events:            # one CREATE per event, each waited for
-                sql = f"""
-                    CREATE OR REPLACE TABLE `{PROJECT_ID}.gold.event_{e['event_name']}_{day}` AS
-                    SELECT {e['v_tar_transformed_cols']}, {EXTRA_COLS}
-                    FROM `{source}`
-                    WHERE event_name = '{e['event_name']}'
-                """
-                client.query(sql, job_config=job_config).result()
+        # rows per event and day in silver (reads only event_name), to check gold against
+        in_days = ", ".join(f"'{d}'" for d in all_days)
+        in_names = ", ".join(f"'{n}'" for n in names)
+        job = run_sql(f"SELECT _TABLE_SUFFIX AS day, event_name, COUNT(*) AS n "
+                      f"FROM `{PROJECT_ID}.silver.flat_event_*` "
+                      f"WHERE _TABLE_SUFFIX IN ({in_days}) AND event_name IN ({in_names}) "
+                      f"GROUP BY day, event_name",
+                      labels={"dag": DAG_ID, "task": "gold_event_tables"})
+        in_silver = {(r["day"], r["event_name"]): r["n"] for r in job.result()}
 
-            # check: rows per event in silver (reads only event_name) = rows of each gold table
-            job = run_sql(f"SELECT event_name, COUNT(*) AS n FROM `{source}` "
-                          f"WHERE event_name IN ({in_list}) GROUP BY event_name",
-                          labels={"dag": DAG_ID, "task": "gold_event_tables"})
-            in_silver = {r["event_name"]: r["n"] for r in job.result()}
-            off = []
-            for n in names:
-                in_gold = client.get_table(f"{PROJECT_ID}.gold.event_{n}_{day}").num_rows
-                rows[n] += in_gold
-                if in_gold != in_silver.get(n, 0):
-                    off.append(f"{n} {in_gold} != {in_silver.get(n, 0)}")
-            print(f"{iso(day)}  " + ", ".join(f"{n} {in_silver.get(n, 0):,}" for n in names)
-                  + f"  {'OK' if not off else 'MISMATCH ' + '; '.join(off)}")
+        rows, mismatched = {}, []
+        for e in events:
+            n = e["event_name"]
+            days = all_days if n in new else sorted(silver["days"])
+            table = f"{PROJECT_ID}.gold.event_{n}"
+            cols = f"{e['v_tar_transformed_cols']}, {EXTRA_COLS}"
+            dates = ", ".join(f"'{iso(d)}'" for d in days)
+            suffixes = ", ".join(f"'{d}'" for d in days)
+            sql = f"""
+                -- first run only: an empty table with this event's columns
+                CREATE TABLE IF NOT EXISTS `{table}`
+                PARTITION BY table_date
+                CLUSTER BY user_pseudo_id
+                AS SELECT {cols}, DATE '{iso(days[0])}' AS table_date
+                FROM `{PROJECT_ID}.silver.flat_event_{days[0]}` WHERE FALSE;
+
+                -- replace these days: any error -> nothing is changed
+                BEGIN TRANSACTION;
+                DELETE FROM `{table}` WHERE table_date IN ({dates});
+                INSERT INTO `{table}`
+                SELECT {cols}, PARSE_DATE('%Y%m%d', _TABLE_SUFFIX) AS table_date
+                FROM `{PROJECT_ID}.silver.flat_event_*`
+                WHERE _TABLE_SUFFIX IN ({suffixes}) AND event_name = '{n}';
+                COMMIT TRANSACTION;
+
+                -- result: rows per day now in gold
+                SELECT FORMAT_DATE('%Y%m%d', table_date) AS day, COUNT(*) AS n
+                FROM `{table}` WHERE table_date IN ({dates}) GROUP BY day
+            """
+            job = run_sql(sql, labels={"dag": DAG_ID, "task": "gold_event_tables"})
+            in_gold = {r["day"]: r["n"] for r in job.result()}
+            off = [f"{iso(d)} {in_gold.get(d, 0)} != {in_silver.get((d, n), 0)}"
+                   for d in days if in_gold.get(d, 0) != in_silver.get((d, n), 0)]
+            rows[n] = sum(in_gold.values())
+            print(f"gold.event_{n:<28}{len(days):>3} days {rows[n]:>9,} rows  "
+                  f"{'= silver' if not off else 'MISMATCH ' + '; '.join(off[:5])}")
             if off:
-                mismatched.append(iso(day))
+                mismatched.append(n)
         if mismatched:
             raise ValueError(f"gold.event_* rows differ from silver for: {', '.join(mismatched)}")
         return rows

@@ -13,13 +13,14 @@ GOOGLE_HEADERS = {
     "Content-Type": "application/json",
 }
 
-def google_query(customer_id, query):
-    """Send a GAQL query to one Google Ads customer and return the JSON body (a list of batches).
+def google_query(customer_id, query, method="searchStream", **extra):
+    """Send a GAQL query to one Google Ads customer and return the JSON body
+    (searchStream: a list of batches; search: one page, e.g. for totalResultsCount).
     Wait and retry when Google returns 429 (too many requests); raise on any other error.
     """
-    url =f"{GOOGLE_BASE}/customers/{customer_id}/googleAds:searchStream"
+    url =f"{GOOGLE_BASE}/customers/{customer_id}/googleAds:{method}"
     while True:
-        r = requests.post(url, headers=GOOGLE_HEADERS, json={"query": query}, timeout=60)
+        r = requests.post(url, headers=GOOGLE_HEADERS, json={"query": query, **extra}, timeout=60)
         if r.status_code == 200:
             return r.json()
         if r.status_code == 429:
@@ -61,17 +62,9 @@ def get_google_geo(customer_id):
            for batch in geo for r in batch.get("results", [])}   # loop over every batch, not only the first
     return GEO
 
-def get_google_data(since=None, until=None):
-    """Get Google Ads data per ad, per day, per country for every customer.
-    Steps: check env -> pick the date range -> get customers and country table -> query each customer.
-    No dates: the last 7 days up to Google's latest report date. Both dates (YYYY-MM-DD): backfill.
-    """
-    check_env("google")
-    dr = date_range("google", since, until)
-    google_customers,google_names = get_google_name()
-    GEO = get_google_geo(google_customers[0])
-    rows = []
-    query = f"""
+def ad_query(since, until):
+    """GAQL of get_google_data: one row per ad, per day, per country."""
+    return f"""
                 select
                     customer.id,
                     customer.descriptive_name,
@@ -90,8 +83,20 @@ def get_google_data(since=None, until=None):
                     metrics.all_conversions,
                     metrics.conversions_value
                 from ad_group_ad
-                where segments.date between '{dr["since"]}' and '{dr["until"]}'
+                where segments.date between '{since}' and '{until}'
             """
+
+def get_google_data(since=None, until=None):
+    """Get Google Ads data per ad, per day, per country for every customer.
+    Steps: check env -> pick the date range -> get customers and country table -> query each customer.
+    No dates: the last 7 days up to Google's latest report date. Both dates (YYYY-MM-DD): backfill.
+    """
+    check_env("google")
+    dr = date_range("google", since, until)
+    google_customers,google_names = get_google_name()
+    GEO = get_google_geo(google_customers[0])
+    rows = []
+    query = ad_query(dr["since"], dr["until"])
     for x in google_customers:
         previous = len(rows)
         r = google_query(x, query)
@@ -120,6 +125,36 @@ def get_google_data(since=None, until=None):
     df_google = pd.DataFrame(rows)
     df_google["extracted_at"] = datetime.now(timezone.utc)
     return df_google
+
+
+def get_google_totals(since, until):
+    """Account totals per day, straight from the API (from customer), for check_api in the DAG.
+    Return (totals, rows): totals = [{"account_id", "report_date", "spend", "impressions"}, ...];
+    rows = {customer_id: rows of get_google_data's query} from search's totalResultsCount.
+    """
+    google_customers, _ = get_google_name()
+    totals, rows = [], {}
+    query = f"""
+        select
+            customer.id,
+            segments.date,
+            metrics.cost_micros,
+            metrics.impressions
+        from customer
+        where segments.date between '{since}' and '{until}'
+    """
+    for x in google_customers:
+        for batch in google_query(x, query):
+            for result in batch.get("results", []):
+                totals.append({"account_id": x,
+                               "report_date": result["segments"]["date"],
+                               "spend": int(result.get("metrics", {}).get("costMicros", 0)) / 1_000_000,
+                               "impressions": int(result.get("metrics", {}).get("impressions", 0))})
+        # same query as get_google_data, 1 row per page: only totalResultsCount is needed
+        page = google_query(x, ad_query(since, until), method="search",
+                            returnTotalResultsCount=True, pageSize=1)
+        rows[x] = int(page.get("totalResultsCount", 0))
+    return totals, rows
 
 if __name__ == "__main__":
     df_google = get_google_data("2026-11-28","2026-11-28")
