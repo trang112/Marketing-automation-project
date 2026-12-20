@@ -1,9 +1,8 @@
-import json, time
+import json, re, time
 from datetime import datetime, timezone
 
-import requests          # library for sending requests to the API
 import pandas as pd      # library for working with tables
-from extract_ads.common import TIKTOK_BASE, TIKTOK_TOKEN, check_env, date_range
+from extract_ads.common import TIKTOK_BASE, TIKTOK_TOKEN, check_env, date_range, send
 
 TIKTOK_HEADERS = {"Access-Token": TIKTOK_TOKEN}
 TT_DIMENSIONS = json.dumps(["ad_id", "stat_time_day", "country_code"])
@@ -13,17 +12,22 @@ TT_METRICS = json.dumps(["campaign_id", "campaign_name", "adgroup_id", "adgroup_
 def tiktok_get(path, params=None):
     """Send a GET request to a TikTok API path and return the "data" part of the response.
     TikTok always returns HTTP 200, so check "code" in the body: 0 = success.
-    Wait 60 seconds and retry when rate limited; raise on any other error.
+    40100 = rate limit (60 requests/minute): wait the seconds given in the message (max 60) and retry.
+    Any other code (40001 parameter, 40002 advertiser, 40105 token) does not pass by itself: raise.
+    Timeouts and HTTP 5xx are retried by send().
     """
     while True:
-        tiktok = requests.get(f"{TIKTOK_BASE}{path}", params=params, headers=TIKTOK_HEADERS, timeout=60).json()
+        tiktok = send("GET", f"{TIKTOK_BASE}{path}", params=params, headers=TIKTOK_HEADERS).json()
         if tiktok["code"] == 0:
             return tiktok["data"]
-        if tiktok["code"] == 40001:
-            print("TikTok: too many requests, waiting 60 seconds before retrying...")
-            time.sleep(60)
+        if tiktok["code"] == 40100:
+            seconds = re.findall(r"\d+", tiktok.get("message", ""))
+            wait = min(int(seconds[0]), 60) if seconds else 60
+            print(f"TikTok: too many requests, waiting {wait} seconds before retrying...")
+            time.sleep(wait)
             continue
-        raise Exception(f"TikTok returned an error: {tiktok['code']} - {tiktok['message']}")   # other errors -> stop and fix the request
+        raise Exception(f"TikTok returned an error: {tiktok['code']} - {tiktok['message']} "
+                        f"(request_id {tiktok.get('request_id')})")   # other errors -> stop and fix the request
 
 def get_tiktok_accounts():
     """Get all TikTok advertiser accounts this token can access (each has advertiser_id, advertiser_name)."""

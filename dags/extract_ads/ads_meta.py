@@ -1,9 +1,8 @@
 import json, time
 from datetime import datetime, timezone
 
-import requests          # library for sending requests to the API
 import pandas as pd      # library for working with tables
-from extract_ads.common import META_BASE, META_TOKEN, check_env, date_range
+from extract_ads.common import META_BASE, META_TOKEN, check_env, date_range, send
 
 FIELDS = "account_id,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,spend,impressions,clicks,actions,action_values"
 
@@ -18,10 +17,12 @@ def get_action(actions, name):
 
 def meta_get(url, params):
     """Send a GET request to Meta and return the JSON body.
-    Wait 60 seconds and retry when hitting the 60 requests/minute limit (error code 17); raise on any other error.
+    Meta answers every error with HTTP 400 + {"error": {"code": ...}}: read the code, not the status.
+    17 = rate limit (60 requests/minute): wait 60 seconds and retry. Any other code (190 token,
+    100 parameter) does not pass by itself: raise. Timeouts and HTTP 5xx are retried by send().
     """
     while True:
-        body = requests.get(url, params=params, timeout=60).json()
+        body = send("GET", url, params=params).json()
         if "error" not in body:
             return body                                  # success
         if body["error"]["code"] == 17:                  # 17 = too many requests
@@ -76,8 +77,8 @@ def get_meta(since=None, until=None):
                     "spend": float(row.get("spend", 0)),
                     "impressions": int(row.get("impressions", 0)),
                     "clicks": int(row.get("clicks", 0)),
-                    "install": get_action(row.get("actions"), "mobile_app_install"),
-                    "purchase": get_action(row.get("actions"), "app_custom_event.fb_mobile_purchase"),
+                    "install": int(get_action(row.get("actions"), "mobile_app_install")),
+                    "purchase": int(get_action(row.get("actions"), "app_custom_event.fb_mobile_purchase")),
                     "purchase_value": get_action(row.get("action_values"), "app_custom_event.fb_mobile_purchase"),
                 })
             url = body.get("paging", {}).get("next")

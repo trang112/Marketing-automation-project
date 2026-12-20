@@ -1,9 +1,8 @@
 import time
 from datetime import datetime, timezone
 
-import requests          # library for sending requests to the API
 import pandas as pd      # library for working with tables
-from extract_ads.common import GOOGLE_BASE, GOOGLE_TOKEN, GOOGLE_DEV, check_env, date_range
+from extract_ads.common import GOOGLE_BASE, GOOGLE_TOKEN, GOOGLE_DEV, check_env, date_range, send
 
 
 GOOGLE_HEADERS = {
@@ -13,14 +12,14 @@ GOOGLE_HEADERS = {
     "Content-Type": "application/json",
 }
 
-def google_query(customer_id, query, method="searchStream", **extra):
-    """Send a GAQL query to one Google Ads customer and return the JSON body
-    (searchStream: a list of batches; search: one page, e.g. for totalResultsCount).
-    Wait and retry when Google returns 429 (too many requests); raise on any other error.
+def google_send(method, url, **kwargs):
+    """Send one request to Google Ads and return the JSON body.
+    Google uses the HTTP status: 429 = too many requests -> wait Retry-After seconds and retry;
+    400 (GAQL), 401 (token), 403 (access) do not pass by themselves -> raise.
+    Timeouts and HTTP 5xx are retried by send().
     """
-    url =f"{GOOGLE_BASE}/customers/{customer_id}/googleAds:{method}"
     while True:
-        r = requests.post(url, headers=GOOGLE_HEADERS, json={"query": query, **extra}, timeout=60)
+        r = send(method, url, headers=GOOGLE_HEADERS, **kwargs)
         if r.status_code == 200:
             return r.json()
         if r.status_code == 429:
@@ -30,12 +29,19 @@ def google_query(customer_id, query, method="searchStream", **extra):
             continue
         raise Exception(f"Google Ads API error: {r.status_code} - {r.text}")
 
+def google_query(customer_id, query, method="searchStream", **extra):
+    """Send a GAQL query to one Google Ads customer and return the JSON body
+    (searchStream: a list of batches; search: one page, e.g. for totalResultsCount).
+    """
+    url = f"{GOOGLE_BASE}/customers/{customer_id}/googleAds:{method}"
+    return google_send("POST", url, json={"query": query, **extra})
+
 def get_google_name():
     """Get all Google Ads customers this token can access.
     Return (list of customer ids, dict {customer_id: customer name}).
     """
-    r =requests.get(f"{GOOGLE_BASE}/customers:listAccessibleCustomers", headers=GOOGLE_HEADERS, timeout=60)
-    google_customers = [x.split('/')[-1] for x in r.json()["resourceNames"]]
+    r = google_send("GET", f"{GOOGLE_BASE}/customers:listAccessibleCustomers")
+    google_customers = [x.split('/')[-1] for x in r["resourceNames"]]
     google_names = {}
     for x in google_customers:
         query = f"""

@@ -4,7 +4,7 @@
 - every_day(since, until): every day between 2 dates, as YYYY-MM-DD.
 - iso(day): '20261201' -> '2026-12-01'.
 """
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 
 def date_range(name, since=None, until=None, end=None):
@@ -16,7 +16,6 @@ def date_range(name, since=None, until=None, end=None):
     """
     if end is None:
         raise ValueError(f"{name}: date_range needs end = the latest date with data")
-    today = datetime.now().date()
     if not since and not until:
         last = end
         first = last - timedelta(days=6)
@@ -28,8 +27,7 @@ def date_range(name, since=None, until=None, end=None):
             raise ValueError(f"run_date_to {last} is after {name}'s latest date ({end}): no numbers yet")
     else:
         raise ValueError("fill in both run_date_from and run_date_to, or leave both empty")
-    return {"since": first.isoformat(), "until": last.isoformat(),
-            "snapshot_date": today.isoformat()}
+    return {"since": first.isoformat(), "until": last.isoformat()}
 
 
 def every_day(since, until):

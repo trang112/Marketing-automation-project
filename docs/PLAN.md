@@ -1,96 +1,57 @@
-# Big Project 2: Kế hoạch thiết kế (mục tiêu: Super Hard)
+# Big Project 2: Tiến độ theo cấp (mục tiêu: Super Hard)
 
-## 0. Quyết định đã chốt
+Kiến trúc, cách chạy và các check: xem [README.md](../README.md). File này chỉ theo dõi **đã làm gì, còn thiếu gì** so với đề bài.
 
-- Dữ liệu thô được **chuẩn hoá bằng Python** (code trong `dags/extract_ads/` đã chạy và đã test). Python ghi bảng đã chuẩn hoá vào staging, và ghi thêm payload JSON thô vào bronze.
-- Mỗi lần chạy mặc định lấy **rolling D-3**: 3 ngày gần nhất tính đến `latest_report_date` của từng nền tảng. Có thể truyền `run_date_from`/`run_date_to` để backfill.
-- Ghi dữ liệu **idempotent**: load vào staging (`WRITE_TRUNCATE`), sau đó `MERGE` vào bảng đích theo khoá.
-- Tất cả ID để kiểu `STRING`. `report_date` là `DATE` theo giờ UTC. Tiền để `NUMERIC`, làm tròn 2 chữ số thập phân.
-- Mọi bảng đều nằm trong **project GCP của mình**. Bảng GA4 của giảng viên chỉ được đọc, không ghi gì vào đó.
+Ký hiệu: ✅ xong · ⏳ đang làm / chờ đủ ngày · ❌ chưa làm · ➖ bỏ qua (có lý do)
 
-## 1. BigQuery
+## 1. Normal
 
-Các bảng theo ngày đều partition theo `report_date` (hoặc `event_date`) và cluster theo `platform, account_id`.
-
-### Bronze: dữ liệu thô
-
-| Bảng | 1 dòng là | Cột chính |
+| Yêu cầu | Trạng thái | Ở đâu |
 |---|---|---|
-| `bronze.ads_raw_meta` / `_tiktok` / `_google` | 1 record API trả về | report_date, account_id, payload (JSON), extracted_at, run_id |
-| `bronze.ga4_events` | 1 event (vẫn dạng nested) | Copy của `events_intraday_YYYYMMDD` |
+| 3 nguồn Ads (Meta, TikTok, Google) + toàn bộ event GA4 quan trọng | ✅ | `dags/extract_ads/`, 25 event trong `dags/sql/candycrushsaga_event_table.json` |
+| Medallion bronze / silver / gold | ✅ | `dags/sql/` |
+| Chạy lại cửa sổ ngày gần nhất + staging + MERGE | ✅ | Mỗi lần chạy lấy lại 7 ngày (đề: D-3). Silver ads: bảng tạm + MERGE. Gold: DELETE + INSERT trong transaction |
+| Task kiểm tra chất lượng dữ liệu | ✅ | `check_rows`, `check_api`, các `ASSERT` trong SQL silver / gold |
+| Retry / backoff đúng 3 kiểu báo lỗi của 3 API | ✅ | `send()` trong `dags/extract_ads/common.py` + rate limit riêng của từng nền tảng |
+| CI/CD GitHub Actions, SSH vào VM | ✅ | `.github/workflows/ci.yml`, `cd.yml` |
+| Nhật ký vận hành + đối soát Ads Manager hằng ngày | ⏳ | `docs/ops_journal.md`, 21/12 → 27/12 |
 
-### Silver: dữ liệu sạch, đúng schema ở mục 3.2.2 của đề
+## 2. Hard
 
-| Bảng | 1 dòng là | Khoá MERGE |
+| Yêu cầu | Trạng thái | Ở đâu |
 |---|---|---|
-| `silver.ads_unified` | 1 ad × 1 ngày × 1 nước × 1 nền tảng | (report_date, platform, ad_id, country_code) |
-| `silver.event_first_open`, `event_session_start`, `event_level_start`, `event_level_end`, `event_in_app_purchase`, `event_ad_impression` | 1 event đã flat | (event_date, user_pseudo_id, event_timestamp, event_name) |
+| `cost_monitoring` (chi phí BigQuery theo ngày / DAG) | ✅ | DAG `ops_monitoring` → `ops.cost_monitoring` |
+| Data contract: gold có số trước 08:30 | ✅ | DAG `ops_monitoring` (08:30) → `ops.gold_sla`, trễ thì Discord ❌ |
+| Alert Discord | ✅ | `dags/notify/discord.py` |
+| VM thứ 2: Prometheus + Grafana, 3 dashboard (VM, container, pipeline + chi phí) | ❌ | Làm sau tuần vận hành |
 
-Các cột của `ads_unified`: report_date DATE, platform, account_id, account_name, campaign_id, campaign_name, adset_id, adset_name, ad_id, ad_name, country_code, spend_usd NUMERIC, impressions INT64, clicks INT64, installs INT64, purchases INT64, purchase_value_usd NUMERIC, extracted_at TIMESTAMP.
+## 3. Super Hard
 
-### Gold: phục vụ phân tích và dashboard
-
-| Bảng | 1 dòng là | Dùng cho |
+| Yêu cầu | Trạng thái | Ghi chú |
 |---|---|---|
-| `gold.fact_ad` / `fact_adset` / `fact_campaign` | 1 ad / adset / campaign × 1 ngày × 1 nước | Câu hỏi mẫu của đề, đối soát với Ads Manager |
-| `gold.ua_daily` | game × nền tảng × nước × ngày | spend, installs, CPI, CTR, ROAS D0 |
-| `gold.user_daily` | game × nước × ngày | DAU, user mới, số session, doanh thu IAP (GA4) |
-| `gold.roas_d7_cohort` | ngày cài × nước (× nền tảng) | Doanh thu 7 ngày đầu của nhóm user cài cùng ngày ÷ spend của ngày đó |
-| `gold.revenue_compare` | game × ngày × nước | purchase_value_usd (Ads) so với doanh thu IAP (GA4) |
-| `gold.mart_dashboard_*` | tuỳ trang dashboard | Bảng phẳng cho Power BI / Looker |
+| Dashboard kinh doanh + trang Insight | ⏳ | Power BI Service, chỉ đưa ảnh + link vào README |
+| ROAS D7 cohort, so sánh doanh thu 2 nguồn | ➖ | Campaign của Ads và GA4 là các game khác nhau, không nối được (không có CPI theo campaign), nên số ra không có ý nghĩa. Ghi rõ trong README mục "Known limitations" |
+| Serving API (điểm cộng) | ❌ | Không bắt buộc |
 
-Lưu ý: GA4 chỉ có dữ liệu của Candy Crush Saga, nên `roas_d7_cohort` và `revenue_compare` chỉ tính được cho game này. Cần ghi rõ giới hạn này trong README.
+## 4. Bắt buộc mọi cấp (minh chứng nộp bài)
 
-### Ops: phục vụ vận hành
-
-| Bảng | Nội dung |
+| Minh chứng | Trạng thái |
 |---|---|
-| `ops.dq_results` | Kết quả từng check: tên check, ngày, pass/fail, giá trị |
-| `ops.cost_monitoring` | Dung lượng bị tính phí / chi phí BigQuery theo ngày và theo DAG (từ INFORMATION_SCHEMA.JOBS) |
-| `ops.reconciliation` | Số liệu Ads Manager nhập tay mỗi ngày, so với gold |
-| `ops.gold_sla` | Giờ gold sẵn sàng, có trước 08:30 hay không |
+| Repo không có secret trong lịch sử commit | ✅ |
+| 7 ngày liên tiếp DAG chạy thành công theo lịch | ⏳ 21/12 → 27/12 |
+| Bảng đối soát 7 ngày × 3 nền tảng với Ads Manager | ⏳ `docs/ops_journal.md` |
+| Nhật ký vận hành 7 ngày + incident report | ⏳ `docs/ops_journal.md` |
+| README có runbook | ✅ README mục "Runbook" |
+| Sơ đồ kiến trúc tự vẽ (không phải ASCII) | ❌ Sau tuần vận hành |
+| Ảnh: BigQuery, Airflow grid ≥ 7 ngày, VM + `docker compose ps`, GitHub Actions, CD + PR đã merge | ❌ Sau tuần vận hành |
+| Ảnh 3 dashboard Grafana + alert | ❌ Sau khi có VM monitoring |
+| Mục "Bài học rút ra" (5 điều) | ❌ Sau tuần vận hành |
+| Unit test (`tests/unit`) | ❌ Để sau |
 
-## 2. Airflow 3 DAG
+## 5. Việc còn lại theo thứ tự
 
-```
-06:00 VN ─┬─ dag_ads_ingest ──────► Asset silver.ads_unified ─┐
-          └─ dag_events_flatten ──► Asset silver.event_*  ────┴─► dag_mart_build ─► gold.* ─► SLA check (trước 08:30)
-07:00 VN ─── dag_ops_monitoring (cost_monitoring, freshness, alert Discord)
-```
-
-- **dag_ads_ingest**: Params `run_date_from`, `run_date_to` (để trống thì chạy rolling D-3). Mỗi nền tảng chạy `extract_{p}` → `load_bronze_{p}` song song, sau đó `stage_ads` → `merge_silver_ads` → `dq_check_ads`. Task extract ghi thẳng vào BigQuery, XCom chỉ truyền số dòng và khoảng ngày.
-- **dag_events_flatten**: đọc `events_intraday` từ D-3 đến D-1 (chỉ đọc), rồi đi qua bronze → staging → MERGE vào `silver.event_*`, sau đó chạy DQ.
-- **dag_mart_build**: chạy khi cả 2 Asset ở trên đã cập nhật. MERGE các bảng gold cho cửa sổ D-3, riêng `roas_d7_cohort` dùng cửa sổ D-10. Cuối cùng kiểm tra SLA 08:30 và gửi alert Discord nếu trễ.
-- **dag_ops_monitoring**: ghi `cost_monitoring`, kiểm tra độ mới của dữ liệu (freshness), cung cấp số liệu cho Grafana.
-
-Các check DQ: mỗi nền tảng × mỗi ngày có hơn 0 dòng; không trùng khoá; spend_usd ≥ 0; clicks ≤ impressions; ID không rỗng; country_code nằm trong 14 nước; tổng spend so với hôm trước không lệch quá X%.
-
-## 3. Cấu trúc thư mục
-
-```
-dags/
-├── dag_ads_ingest.py, dag_events_flatten.py, dag_mart_build.py, dag_ops_monitoring.py
-├── extract_ads/        # common, ads_meta, ads_tiktok, ads_google
-├── load/               # bq_client.py
-├── user_behavior/      # đọc và flat GA4
-└── sql/
-    ├── silver/  ads_unified_merge.sql, event_*.sql
-    ├── gold/    fact_*.sql, ua_daily.sql, roas_d7_cohort.sql, revenue_compare.sql, mart_*.sql
-    └── dq/      ads_checks.sql, events_checks.sql
-tests/unit/
-docs/
-.env.example, docker-compose.yml, .github/workflows/ci.yml, cd.yml
-```
-
-## 4. Thứ tự làm
-
-1. [ ] **Normal**: 3 nguồn ads → silver → fact_*, rolling D-3, MERGE, DQ, CI/CD.
-2. [ ] Deploy lên VM và bắt đầu **7 ngày chạy theo lịch** sớm nhất có thể.
-3. [ ] **Hard**: cost_monitoring, SLA 08:30, VM Prometheus + Grafana, alert Discord.
-4. [ ] **Super Hard**: roas_d7_cohort, revenue_compare, các bảng mart, dashboard có trang Insight. Serving API là điểm cộng, làm cuối.
-
-## 5. Việc còn tồn trong code extract
-
-- [ ] Đổi tên cột theo đề: `spend` → `spend_usd`, `install` → `installs`, `purchase` → `purchases`, `purchase_value` → `purchase_value_usd`.
-- [ ] `date_range`: đổi mặc định từ 7 ngày (`days=6`) sang rolling D-3 (`days=2`).
-- [ ] `ads_tiktok.py`: mã "hỏi quá nhanh" đang là `40001`, notebook mẫu ghi là `40100`.
+1. 21/12 → 27/12: mỗi ngày 09:00 ghi `docs/ops_journal.md` (xem DAG, đối soát, nhật ký).
+2. 21/12: xoá các bảng cũ `gold.event_*_YYYYMMDD` sau khi DAG Firebase chạy xanh với code mới.
+3. VM monitoring: Prometheus + Grafana, 3 dashboard, alert.
+4. Dashboard Power BI Service + trang Insight.
+5. Sau 27/12: sơ đồ kiến trúc, ảnh minh chứng, 5 bài học, nộp file Word.
