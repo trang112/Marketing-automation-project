@@ -83,6 +83,41 @@ def get_tiktok(since=None, until=None):
     df_tiktok["extracted_at"] = datetime.now(timezone.utc)
     return df_tiktok
 
+
+def get_tiktok_totals(since, until):
+    """Account totals per day, straight from the API (data_level AUCTION_ADVERTISER), for check_api in the DAG.
+    Return (totals, rows): totals = [{"account_id", "report_date", "spend", "impressions"}, ...];
+    rows = {account_id: rows of get_tiktok's request} from page_info.total_number (1 row per page asked).
+    """
+    totals, rows = [], {}
+    for account in get_tiktok_accounts():
+        params = {
+                "advertiser_id": account['advertiser_id'],
+                "report_type": "BASIC",
+                "start_date": since,
+                "end_date": until,
+                "page": 1,
+        }
+        tiktok = tiktok_get("/report/integrated/get/", {**params,
+                    "data_level": "AUCTION_ADVERTISER",
+                    "dimensions": json.dumps(["advertiser_id", "stat_time_day"]),
+                    "metrics": json.dumps(["spend", "impressions"]),
+                    "page_size": 1000})                   # 1 row per day: one page is enough
+        for row in tiktok.get("list", []):
+            totals.append({"account_id": account['advertiser_id'],
+                           "report_date": row["dimensions"]["stat_time_day"][:10],
+                           "spend": float(row["metrics"].get("spend", 0)),
+                           "impressions": int(row["metrics"].get("impressions", 0))})
+
+        # same request as get_tiktok, 1 row per page: only page_info.total_number is needed
+        tiktok = tiktok_get("/report/integrated/get/", {**params,
+                    "data_level": "AUCTION_AD",
+                    "dimensions": TT_DIMENSIONS,
+                    "metrics": TT_METRICS,
+                    "page_size": 1})
+        rows[account['advertiser_id']] = tiktok["page_info"]["total_number"]
+    return totals, rows
+
 if __name__ == "__main__":
     df_tiktok = get_tiktok("2026-11-28", "2026-11-28")   # test run for 1 day; remove the dates to get the last 7 days
     print(df_tiktok.shape)

@@ -33,7 +33,7 @@ The gold tables answer marketing questions: daily ad spend, performance of each 
                    │ gold_ads_by_level.sql                       │ candycrushsaga_event_table.json
  ┌─────────────────▼────────────────┐          ┌─────────────────▼────────────────┐
  │ GOLD                             │          │ GOLD  (25 events)                │
- │ gold.fact_campaign               │          │ gold.event_<name>_YYYYMMDD       │
+ │ gold.fact_campaign               │          │ gold.event_<name> (partitioned)  │
  │ gold.fact_adset                  │          │                                  │
  │ gold.fact_ad                     │          │                                  │
  └─────────────────┬────────────────┘          └─────────────────┬────────────────┘
@@ -49,8 +49,8 @@ The gold tables answer marketing questions: daily ad spend, performance of each 
 | Layer | Ads | Firebase |
 |---|---|---|
 | **bronze**: raw data | `ads_meta_*`, `ads_tiktok_*`, `ads_google_*`: one table per day, schema [ads_bronze.json](dags/schemas/ads_bronze.json) | `events_intraday_*`: an as-is copy of GA4 (nested), plus `extracted_at` |
-| **silver**: clean, flat | `ads_stag_unified`: the 3 platforms in one table, assignment column names (`spend_usd`, `installs`, ...), partitioned by `report_date` | `flat_event_*`: 1 row = 1 event (events GA4 sent twice removed), every parameter as a column `<event>_<key>` |
-| **gold**: ready for analysis | `fact_campaign`, `fact_adset`, `fact_ad`: 1 row = 1 entity × 1 day × 1 country (`fact_ad` has the same grain as silver); segments from the naming convention: `geo_region`, `campaign_objective` (all 3), `audience_type` (adset, ad), `creative_type` (ad) | `event_<name>_*`: one table per event, only that event's columns, short column names |
+| **silver**: clean, flat | `ads_stag_unified`: the 3 platforms in one table, assignment column names (`spend_usd`, `installs`, ...), partitioned by `report_date`. Each run MERGEs only its days | `flat_event_*`: 1 row = 1 event (events GA4 sent twice removed), every parameter as a column `<event>_<key>` |
+| **gold**: ready for analysis | `fact_campaign`, `fact_adset`, `fact_ad`: 1 row = 1 entity × 1 day × 1 country (`fact_ad` has the same grain as silver); segments from the naming convention: `geo_region`, `campaign_objective` (all 3), `audience_type` (adset, ad), `creative_type` (ad). Partitioned by `report_date`; each run replaces only its days | `event_<name>`: one table per event (25), only that event's columns, short column names, partitioned by `table_date` (the source table's day) |
 
 ## 3. Folder structure
 
@@ -79,6 +79,10 @@ big_project_2/
 │   ├── ci.yml                             # PR into main: no secret in git, image builds, DAGs import
 │   └── cd.yml                             # merge into main: CI again, then deploy to the VM over SSH
 ├── ci/check_dags.py                       # DAG check used by CI and after each deploy
+├── powerbi/                               # Power BI dashboard (PBIP: open BP2_Dashboard.pbip)
+│   ├── BP2_Dashboard.SemanticModel/       #   tables, relationships, DAX measures (model.bim)
+│   ├── BP2_Dashboard.Report/              #   4 pages (report.json)
+│   └── sql/                               #   the BigQuery SQL each Power BI table runs, on gold only
 ├── docs/PLAN.md                           # design plan per assignment level
 ├── Big Project 2 _ Solution.ipynb         # instructor's walkthrough notebook (3 Ads APIs)
 ├── Dockerfile                             # apache/airflow:3.3.2 + requirements.txt
@@ -142,7 +146,7 @@ big_project_2/
 | Source timing | The new `events_intraday_<day>` table appears at about 00:15 UTC (07:15 Vietnam time). The source **keeps only about the last 30 days**, so bronze is the only place that keeps older days |
 | Bronze | Copy the whole table per day (`CREATE OR REPLACE ... AS SELECT *`), plus `extracted_at` |
 | Silver | `flat_event_YYYYMMDD` keeps **every event**, one row per `user_pseudo_id + event_timestamp + event_name`: GA4 sometimes sends an event twice (same params, only their order differs), about 800 rows in 39 days. Column `<event>_<key>` is filled only on rows of that event. User properties are in the `up_*` columns |
-| Gold | Each event in [candycrushsaga_event_table.json](dags/sql/candycrushsaga_event_table.json) becomes a table `event_<name>_YYYYMMDD`. **Add an event to the JSON to get its table**, past days included |
+| Gold | Each event in [candycrushsaga_event_table.json](dags/sql/candycrushsaga_event_table.json) becomes a table `event_<name>`, partitioned by `table_date` (= the day of the bronze / silver table) and clustered by `user_pseudo_id`. Each run replaces its days in one transaction (DELETE + INSERT). **Add an event to the JSON to get its table**, past days included. To change an event's columns, drop its table: the next run rebuilds it |
 | IAP revenue | Use `event_value_in_usd`, only present on `in_app_purchase` and `iap_purchase`. `price` is in micros and not in USD |
 | No de-duplication | GA4 has no `event_id`. Rows with the same user, timestamp and event name but different parameters are real events, not copies |
 
@@ -152,14 +156,20 @@ Both DAGs use Vietnam time (`Asia/Ho_Chi_Minh`) and share these settings: `catch
 
 | DAG | Schedule | Tasks | Default date window |
 |---|---|---|---|
-| `ads_combined_ingest_transform` | **06:00 every day** (`0 6 * * *`) | `resolve_run_date → extract_<platform> → load_<platform>` (the 3 platforms in parallel) `→ check_rows → silver_ads → gold_ads → notify_done` | 7 days back from **each** platform's `latest_report_date` |
+| `ads_combined_ingest_transform` | **06:00 every day** (`0 6 * * *`) | `resolve_run_date → extract_<platform> → load_<platform>` (the 3 platforms in parallel) `→ check_rows → check_api → silver_ads → gold_ads → notify_done` | 7 days back from **each** platform's `latest_report_date` |
 | `firebase_ingest_transform` | **07:30 every day** (`30 7 * * *`), after the source's new table lands at about 07:15 | `resolve_run_date → extract_events → check_rows → silver_flat_event → gold_event_tables → notify_done` | The 7 latest source days, plus any source day not yet in bronze |
 
 **Why each run fetches 7 days again:** the numbers of the most recent days still change (late-arriving data: installs come in late). Fetching the whole window again keeps those days up to date. It also makes up for a failed run, as long as the failure lasts less than 7 days.
 
 **Silver and gold fill in missing days (Firebase):**
 - Silver processes the days just loaded into bronze, plus any bronze day not yet in silver.
-- Gold processes the days silver just built, plus any day missing the table of any event.
+- Gold processes the days silver just built. An event with no gold table yet gets every silver day.
+
+**Each run only touches its own days, in every layer:**
+- Ads silver reads only this run's bronze tables (`_TABLE_SUFFIX BETWEEN ...`) and MERGEs them into `ads_stag_unified` (same key: update, new key: insert, key gone from bronze: delete). Ads gold recomputes these days from silver and replaces them in the 3 fact tables in one transaction.
+- Firebase works one day table at a time; gold replaces its days in `event_<name>` in one transaction per event.
+- Why: BigQuery limits the tables one query may read and the partitions one job may change (4,000), and a full rebuild costs more every day. Reading and writing ~7 days per run stays the same size however long the history grows. A table holds up to 10,000 daily partitions (~27 years).
+- Storage: bronze keeps one table per day (like the GA4 source); silver and gold are partitioned tables (ads: 4 tables, Firebase gold: 25 tables instead of 25 × days).
 
 **Manual re-run (backfill):** in the Airflow UI choose **Trigger DAG** and fill in `run_date_from` and `run_date_to` (`YYYY-MM-DD`, both or neither). The DAG runs exactly those days through all 3 layers.
 
@@ -169,14 +179,15 @@ Both DAGs use Vietnam time (`Asia/Ho_Chi_Minh`) and share these settings: `catch
 |---|---|---|
 | Ads `load_<platform>` | The API returned 0 rows, or the columns differ from `ads_bronze.json` | Task fails |
 | Ads `check_rows` | Rows returned by the API = rows in BigQuery, **per day** | Task fails |
-| `silver_ads` | `ASSERT` no duplicated key `(report_date, platform, ad_id, country_code)` | Task fails |
-| `gold_ads` | `ASSERT` total `spend_usd` and `impressions` of each fact table = silver's | Task fails |
+| Ads `check_api` | `check_rows` only proves DataFrame = bronze. This asks each API again **at account level** (Meta `level=account`, TikTok `AUCTION_ADVERTISER`, Google `FROM customer`) and compares spend and impressions **per account per day** with bronze's sums (spend may differ by up to 0.005 USD per row, from rounding). TikTok and Google also give the row count of the ad-level request (`page_info.total_number`, `totalResultsCount`), compared with bronze's rows. Catches pages or ads the extract missed | Task fails |
+| `silver_ads` | `ASSERT` no duplicated key `(report_date, platform, ad_id, country_code)` in this run's bronze; after the MERGE, silver's rows for these days = bronze's | Task fails |
+| `gold_ads` | `ASSERT` total `spend_usd` and `impressions` of each fact table = silver's, for this run's days, **before** anything is written; names follow the naming convention | Task fails |
 | Firebase `check_rows` | Bronze rows = source rows, per day (table metadata, no query cost) | Task fails |
 | `silver_flat_event` | `ASSERT` silver rows + duplicated rows in bronze (same user + timestamp + event) = bronze rows, per day | Task fails |
 | `gold_event_tables` | Rows of each event table = that event's rows in silver, per day | Task fails |
 
 - **Failure:** once retries are spent, `alert_failure` posts `❌ <dag> / <task> failed` with the error to Discord.
-- **Success:** `notify_done` posts ✅ with bronze rows per platform, silver rows (and duplicated keys = 0), and the gold-vs-silver comparison.
+- **Success:** `notify_done` posts ✅ with bronze rows per platform, API account totals = bronze (ads), silver rows (and duplicated keys = 0), and the gold-vs-silver comparison.
 
 ## 7. Setup and run
 
@@ -256,4 +267,25 @@ About 100 GB per month in total, inside the 1 TB free tier.
 - **GA4 campaign names** (`GA_CandyCrushSaga_...`, `FB_CandyCrushSaga_...`) **do not match** the Ads API campaign names (`BBS_...`). ROAS D7 can therefore be joined by install date only, not by campaign.
 - **Bronze keeps more days than the GA4 source**, which keeps only about 30 days. Do not compare total rows of bronze with the source; compare per day only.
 - **The latest ads day can be incomplete**, e.g. Google's latest day had 373 rows while other days had 375. The next day's run fetches that day again.
+- **The GA4 source replays one week of data with shifted dates.** About 80% of users come back exactly 7 days later, and `user_first_touch_timestamp` moves by 7 days too, so D7 retention (72%) is far above D1 (4%). Retention and LTV on the dashboard show the method, not real player behaviour.
+
+## 12. Power BI dashboard
+
+[powerbi/BP2_Dashboard.pbip](powerbi/BP2_Dashboard.pbip) is a Power BI project (PBIP): text files that git can diff. It reads **gold only**, in Import mode, with BigQuery native SQL ([powerbi/sql/](powerbi/sql/)).
+
+| Page | Question it answers | Main sources |
+|---|---|---|
+| Ads Overview | Where does the budget go, and what does it bring back? (spend, CPI, ROAS by platform, country, breakdown) | `gold.fact_ad` |
+| Ads Optimization | Which ads to pause or scale; which audiences and creatives work? (top 5 best / worst ads per platform, min spend chosen by the viewer) | `gold.fact_ad` |
+| Engagement & Retention | Do players come back, and where do they get stuck? (DAU, retention by install week, level win rate and drop-off) | `gold.event_session_start`, `event_level_start`, `event_level_end` |
+| Monetization & User Value | Where does the money come from, from whom? (IAP vs ad revenue, ARPDAU, observed LTV, RFM, top 1% check) | `gold.event_in_app_purchase`, `event_ad_impression` |
+
+Model: a star schema. Facts `fact_ad`, `session_start`, `level_start`, `level_end`, `in_app_purchase`, `ad_impression`; dimensions `DimDate`, `dim_user` (install week, RFM segment, top 1% flag), `DimLevel`. GA4 events stay in separate tables (different columns), joined through `dim_user` and `DimDate`. Ads and GA4 share only `DimDate`: they are never joined on users.
+
+Metric definitions: conversions = purchases (installs apart); CPI = spend / installs; CPA = spend / purchases; ROAS = purchase value reported by the ad platform / spend; ARPDAU = (IAP + ad revenue) / active user-days; DAU = users with a `session_start`.
+
+**Open it** (Power BI Desktop, Windows):
+1. Open `powerbi/BP2_Dashboard.pbip`.
+2. **Refresh**. When asked, sign in to **Google BigQuery** with a Google account that can read `potent-cedar-502509-i1`, then allow the native queries to run.
+3. A full refresh reads about 155 MB.
 

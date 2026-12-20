@@ -88,6 +88,34 @@ def get_meta(since=None, until=None):
     return df_meta
 
 
+def get_meta_totals(since, until):
+    """Account totals per day, straight from the API (level=account), for check_api in the DAG.
+    Return (totals, rows): totals = [{"account_id", "report_date", "spend", "impressions"}, ...];
+    rows = None: Meta gives no count of the rows a request has.
+    """
+    totals = []
+    for account in get_meta_accounts():
+        url = f"{META_BASE}/{account['id']}/insights"
+        params = {
+                "access_token": META_TOKEN,
+                "level": "account",
+                "fields": "spend,impressions",
+                "time_range": json.dumps({"since": since, "until": until}),
+                "time_increment": 1,
+                "limit": 500,
+            }
+        while url:
+            body = meta_get(url, params)
+            for row in body.get("data", []):
+                totals.append({"account_id": account["account_id"],
+                               "report_date": row["date_start"],
+                               "spend": float(row.get("spend", 0)),
+                               "impressions": int(row.get("impressions", 0))})
+            url = body.get("paging", {}).get("next")
+            params = None
+    return totals, None
+
+
 if __name__ == "__main__":
     df_meta = get_meta("2026-11-28", "2026-11-28")   # test run for 1 day; remove the dates to get the last 7 days
     print(df_meta.shape)
