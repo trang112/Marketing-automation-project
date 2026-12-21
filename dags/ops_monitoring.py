@@ -104,10 +104,14 @@ with DAG(
         sla = {}
         for source, day in expected.items():
             gold = in_gold.get(source, "None")
-            sla[source] = {"expected": day, "gold": gold, "ok": gold >= day}   # 'YYYY-MM-DD' sorts like dates
+            # 'YYYY-MM-DD' strings sort like dates; "None" (no row in gold) is never OK
+            sla[source] = {"expected": day, "gold": gold, "ok": gold != "None" and gold >= day}
             print(f"{source:<10} source {day}  gold {gold}  {'OK' if sla[source]['ok'] else 'LATE'}")
 
-        # today's check -> ops.gold_sla (a rerun on the same day replaces it)
+        # today's check -> ops.gold_sla, one row per source. Each row is a SQL tuple, e.g.
+        #   (CURRENT_DATE('Asia/Ho_Chi_Minh'), 'meta', DATE '2026-12-20', DATE '2026-12-20', TRUE, CURRENT_TIMESTAMP())
+        # Then one script: create the table the first time, delete today's rows (a rerun replaces
+        # them instead of adding them twice), insert the 4 new rows.
         rows = []
         for source, v in sla.items():
             gold_date = "NULL" if v["gold"] == "None" else f"DATE '{v['gold']}'"
