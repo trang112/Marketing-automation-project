@@ -241,7 +241,8 @@ mkdir -p credentials && cp /path/to/key.json credentials/bq-sa.json
 docker compose up -d --build
 
 # 4. Open the UI at http://localhost:${AIRFLOW_PORT}, log in with AIRFLOW_ADMIN_USERNAME / AIRFLOW_ADMIN_PASSWORD,
-#    then unpause both DAGs.
+#    then unpause the 3 DAGs (new DAGs start paused: DAGS_ARE_PAUSED_AT_CREATION=true).
+#    From the command line: docker compose exec airflow-scheduler airflow dags unpause <dag_id>
 ```
 
 Useful commands:
