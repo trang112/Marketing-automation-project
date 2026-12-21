@@ -151,10 +151,10 @@ big_project_2/
 | Source | Instructor's project, **read only**. No table is ever written there |
 | Source timing | The new `events_intraday_<day>` table appears at about 00:15 UTC (07:15 Vietnam time). The source **keeps only about the last 30 days**, so bronze is the only place that keeps older days |
 | Bronze | Copy the whole table per day (`CREATE OR REPLACE ... AS SELECT *`), plus `extracted_at` |
-| Silver | `flat_event_YYYYMMDD` keeps **every event**, one row per `user_pseudo_id + event_timestamp + event_name`: GA4 sometimes sends an event twice (same params, only their order differs), about 800 rows in 39 days. Column `<event>_<key>` is filled only on rows of that event. User properties are in the `up_*` columns |
+| Silver | `flat_event_YYYYMMDD`: 1 row = 1 event, every parameter as a column `<event>_<key>` (filled only on rows of that event). User properties are in the `up_*` columns |
+| Duplicates | GA4 has no `event_id` and sometimes sends an event twice, about 800 rows in 39 days. Silver keeps **one row per `user_pseudo_id + event_timestamp + event_name`** (the one with the smallest `event_bundle_sequence_id`), whatever its parameters. The rows dropped are in the task log (per day) and the Discord message (total), and an `ASSERT` checks silver rows + dropped rows = bronze rows |
 | Gold | Each event in [candycrushsaga_event_table.json](dags/sql/candycrushsaga_event_table.json) becomes a table `event_<name>`, partitioned by `table_date` (= the day of the bronze / silver table) and clustered by `user_pseudo_id`. Each run replaces its days in one transaction (DELETE + INSERT). **Add an event to the JSON to get its table**, past days included. To change an event's columns, drop its table: the next run rebuilds it |
 | IAP revenue | Use `event_value_in_usd`, only present on `in_app_purchase` and `iap_purchase`. `price` is in micros and not in USD |
-| No de-duplication | GA4 has no `event_id`. Rows with the same user, timestamp and event name but different parameters are real events, not copies |
 
 ## 5. DAG schedules
 
@@ -231,7 +231,9 @@ Write every manual trigger and its reason in the ops journal: the 7 days must be
 **Requirements:** Docker and Docker Compose; a service account with BigQuery access to our project and read access to the instructor's GA4 dataset; tokens for the 3 Ads APIs; a Discord webhook.
 
 ```bash
-# 1. Environment variables: copy the template, then fill in every empty value
+# 1. Environment variables: copy the template, then fill in every empty value.
+#    GCP_PROJECT_ID is the project every table is written to: the SQL files hold {project},
+#    and the DAGs fill it in from this value.
 cp .env.example .env
 
 # 2. Service account key (gitignored)
@@ -283,10 +285,24 @@ docker compose exec -T airflow-scheduler python /opt/big_project_2/ci/check_dags
 
 ## 10. Security
 
-- **Never commit** `.env`, `credentials/`, keys or tokens. They are in `.gitignore`, together with the API sample JSON files (`meta_insights.json` holds a real token in `paging.next`).
-- The code **never prints a token's value**, only its length, e.g. `META_ACCESS_TOKEN: OK (with 48 characters)`.
+**Secrets**
+- **Never commit** `.env`, `credentials/`, keys or tokens. They are in `.gitignore`, together with the API sample JSON files (`meta_insights.json` holds a real token in `paging.next`). The CI job `no-secrets` fails a PR that tracks one of these files or holds a webhook URL, a service account key or a token (section 9).
+- On the VM, `.env` and the service account key are readable by their owner only (`chmod 600`). `.dockerignore` keeps them out of the Docker image: the containers read them from the mounted folder (the key read-only).
+- The code **never prints a token's value**, only its length, e.g. `META_ACCESS_TOKEN: OK (with 48 characters)`. Meta's `paging.next` URL holds the token, so `send()` prints URLs without their query string.
 - The Discord webhook is a secret too; it lives only in `.env`.
-- **No table is ever written to the instructor's project.** The source project is read only.
+- CI/CD never sees `.env` or the key. GitHub only holds the deploy secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY` (section 9).
+
+**Access to the VM and the Airflow UI**
+- SSH accepts keys only (password login is off).
+- The Airflow UI is not open to the internet: the firewall allows its port only from the owner's own IP addresses. From anywhere else, use an SSH tunnel, then open http://localhost:8082:
+  ```bash
+  ssh -i ~/.ssh/<key> -N -L 8082:localhost:${AIRFLOW_PORT} <vm_user>@<vm_ip>
+  ```
+- Only the TCP ports in use reach the VM: SSH and the UI port (limited as above). Unused default rules such as RDP (3389) are deleted.
+
+**Least privilege**
+- The pipeline's service account has 3 BigQuery roles on our project and nothing else: *BigQuery Data Editor* (write tables), *BigQuery Job User* (run queries), *BigQuery Resource Viewer* (read its own job history for `ops_monitoring`).
+- **No table is ever written to the instructor's project.** The source project is read only: its name appears only as the `FROM` of the bronze copy (`{source}` in [bronze.firebase_extract.sql](dags/sql/bronze.firebase_extract.sql)); every write goes to `{project}` = `GCP_PROJECT_ID`.
 
 ## 11. BigQuery cost
 

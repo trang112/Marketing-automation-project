@@ -133,7 +133,7 @@ with DAG(
     def extract_events(days):
         """One CREATE OR REPLACE TABLE ... AS SELECT per day. Return {day: rows in bronze}."""
         client = get_client()
-        sql = SQL_FILE.read_text()
+        sql = SQL_FILE.read_text().replace("{project}", PROJECT_ID).replace("{source}", SOURCE)
         rows = {}
         for day in days:
             job = run_sql(sql.replace("{day}", day), labels={"dag": DAG_ID, "task": "extract_events"})
@@ -177,7 +177,7 @@ with DAG(
         todo = sorted(set(days) | set(missing))
         print(f"silver: {len(days)} days of this run + {len(missing)} missing in silver -> {len(todo)} days")
 
-        sql = SILVER_SQL.read_text()
+        sql = SILVER_SQL.read_text().replace("{project}", PROJECT_ID)
         total, total_bronze, total_dups = 0, 0, 0
         print(f"{'day':<12}{'bronze rows':>12}{'duplicates':>12}{'silver rows':>13}")
         for day in todo:

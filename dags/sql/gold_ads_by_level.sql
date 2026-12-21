@@ -2,6 +2,7 @@
 --   fact_campaign : per day, per campaign, per country
 --   fact_adset    : per day, per adset, per country
 --   fact_ad       : per day, per ad, per country (same grain as silver)
+-- {project} = our BigQuery project (GCP_PROJECT_ID in .env), filled in by the DAG.
 -- Only this run's days: the DAG fills in {run_days} (run_filters in ads_combined_ingest_transform.py):
 --   (platform = 'meta' AND report_date BETWEEN '2026-12-13' AND '2026-12-19') OR ...
 --   (inside a BETWEEN over every platform's days, so only those partitions are read)
@@ -37,7 +38,7 @@ SELECT
     SUM(installs)            AS installs,
     SUM(purchases)           AS purchases,
     SUM(purchase_value_usd)  AS purchase_value_usd
-FROM `potent-cedar-502509-i1.silver.ads_stag_unified`
+FROM `{project}.silver.ads_stag_unified`
 WHERE {run_days}
 GROUP BY report_date, platform, account_id, campaign_id, country_code;
 
@@ -62,7 +63,7 @@ SELECT
     SUM(installs)            AS installs,
     SUM(purchases)           AS purchases,
     SUM(purchase_value_usd)  AS purchase_value_usd
-FROM `potent-cedar-502509-i1.silver.ads_stag_unified`
+FROM `{project}.silver.ads_stag_unified`
 WHERE {run_days}
 GROUP BY report_date, platform, account_id, campaign_id, adset_id, country_code;
 
@@ -90,21 +91,21 @@ SELECT
     SUM(installs)            AS installs,
     SUM(purchases)           AS purchases,
     SUM(purchase_value_usd)  AS purchase_value_usd
-FROM `potent-cedar-502509-i1.silver.ads_stag_unified`
+FROM `{project}.silver.ads_stag_unified`
 WHERE {run_days}
 GROUP BY report_date, platform, account_id, campaign_id, adset_id, ad_id, country_code;
 
 -- 4. Check (before writing): total spend_usd and impressions of each table = silver's, these days
 ASSERT (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM new_campaign)
-     = (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM `potent-cedar-502509-i1.silver.ads_stag_unified` WHERE {run_days})
+     = (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM `{project}.silver.ads_stag_unified` WHERE {run_days})
   AS 'gold.fact_campaign: spend_usd or impressions differ from silver';
 
 ASSERT (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM new_adset)
-     = (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM `potent-cedar-502509-i1.silver.ads_stag_unified` WHERE {run_days})
+     = (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM `{project}.silver.ads_stag_unified` WHERE {run_days})
   AS 'gold.fact_adset: spend_usd or impressions differ from silver';
 
 ASSERT (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM new_ad)
-     = (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM `potent-cedar-502509-i1.silver.ads_stag_unified` WHERE {run_days})
+     = (SELECT AS STRUCT SUM(spend_usd), SUM(impressions) FROM `{project}.silver.ads_stag_unified` WHERE {run_days})
   AS 'gold.fact_ad: spend_usd or impressions differ from silver';
 
 -- 5. Check (before writing): every segment column follows the naming convention (a new or misspelled name -> red)
@@ -117,17 +118,17 @@ ASSERT (
 ) = 0 AS 'gold.fact_ad: a campaign/adset/ad name does not follow the naming convention (see the header of gold_ads_by_level.sql)';
 
 -- 6. First run only: empty tables with the temp tables' columns
-CREATE TABLE IF NOT EXISTS `potent-cedar-502509-i1.gold.fact_campaign`
+CREATE TABLE IF NOT EXISTS `{project}.gold.fact_campaign`
 PARTITION BY report_date
 CLUSTER BY platform, campaign_id
 AS SELECT * FROM new_campaign WHERE FALSE;
 
-CREATE TABLE IF NOT EXISTS `potent-cedar-502509-i1.gold.fact_adset`
+CREATE TABLE IF NOT EXISTS `{project}.gold.fact_adset`
 PARTITION BY report_date
 CLUSTER BY platform, campaign_id, adset_id
 AS SELECT * FROM new_adset WHERE FALSE;
 
-CREATE TABLE IF NOT EXISTS `potent-cedar-502509-i1.gold.fact_ad`
+CREATE TABLE IF NOT EXISTS `{project}.gold.fact_ad`
 PARTITION BY report_date
 CLUSTER BY platform, campaign_id, adset_id
 AS SELECT * FROM new_ad WHERE FALSE;
@@ -135,23 +136,23 @@ AS SELECT * FROM new_ad WHERE FALSE;
 -- 7. Replace these days in the 3 tables together: any error -> nothing is changed
 BEGIN TRANSACTION;
 
-DELETE FROM `potent-cedar-502509-i1.gold.fact_campaign` WHERE {run_days};
-INSERT INTO `potent-cedar-502509-i1.gold.fact_campaign` SELECT * FROM new_campaign;
+DELETE FROM `{project}.gold.fact_campaign` WHERE {run_days};
+INSERT INTO `{project}.gold.fact_campaign` SELECT * FROM new_campaign;
 
-DELETE FROM `potent-cedar-502509-i1.gold.fact_adset` WHERE {run_days};
-INSERT INTO `potent-cedar-502509-i1.gold.fact_adset` SELECT * FROM new_adset;
+DELETE FROM `{project}.gold.fact_adset` WHERE {run_days};
+INSERT INTO `{project}.gold.fact_adset` SELECT * FROM new_adset;
 
-DELETE FROM `potent-cedar-502509-i1.gold.fact_ad` WHERE {run_days};
-INSERT INTO `potent-cedar-502509-i1.gold.fact_ad` SELECT * FROM new_ad;
+DELETE FROM `{project}.gold.fact_ad` WHERE {run_days};
+INSERT INTO `{project}.gold.fact_ad` SELECT * FROM new_ad;
 
 COMMIT TRANSACTION;
 
 -- 8. Result for the DAG log: the totals of this run's days, read back from the tables
 SELECT 'silver.ads_stag_unified' AS table_name, COUNT(*) AS rows_, SUM(spend_usd) AS spend_usd, SUM(impressions) AS impressions
-FROM `potent-cedar-502509-i1.silver.ads_stag_unified` WHERE {run_days}
+FROM `{project}.silver.ads_stag_unified` WHERE {run_days}
 UNION ALL
-SELECT 'gold.fact_campaign', COUNT(*), SUM(spend_usd), SUM(impressions) FROM `potent-cedar-502509-i1.gold.fact_campaign` WHERE {run_days}
+SELECT 'gold.fact_campaign', COUNT(*), SUM(spend_usd), SUM(impressions) FROM `{project}.gold.fact_campaign` WHERE {run_days}
 UNION ALL
-SELECT 'gold.fact_adset',    COUNT(*), SUM(spend_usd), SUM(impressions) FROM `potent-cedar-502509-i1.gold.fact_adset` WHERE {run_days}
+SELECT 'gold.fact_adset',    COUNT(*), SUM(spend_usd), SUM(impressions) FROM `{project}.gold.fact_adset` WHERE {run_days}
 UNION ALL
-SELECT 'gold.fact_ad',       COUNT(*), SUM(spend_usd), SUM(impressions) FROM `potent-cedar-502509-i1.gold.fact_ad` WHERE {run_days};
+SELECT 'gold.fact_ad',       COUNT(*), SUM(spend_usd), SUM(impressions) FROM `{project}.gold.fact_ad` WHERE {run_days};

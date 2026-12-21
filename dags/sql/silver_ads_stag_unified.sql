@@ -1,6 +1,7 @@
 -- Silver: this run's days of bronze.ads_<platform>_YYYYMMDD -> MERGE into one table, like
 -- pd.concat([df_meta, df_tiktok, df_google]) but only for the days the DAG just loaded.
 -- The DAG fills in (run_filters in ads_combined_ingest_transform.py):
+--   {project}    : our BigQuery project (GCP_PROJECT_ID in .env)
 --   {bronze_days}: _TABLE_SUFFIX BETWEEN 'meta_20261213' AND 'meta_20261219' OR ... (only these tables are read)
 --   {run_days}   : (platform = 'meta' AND report_date BETWEEN '2026-12-13' AND '2026-12-19') OR ...
 --                  (inside a BETWEEN over every platform's days, so only those partitions are read)
@@ -29,7 +30,7 @@ SELECT
     purchase                 AS purchases,
     ROUND(purchase_value, 2) AS purchase_value_usd,
     extracted_at
-FROM `potent-cedar-502509-i1.bronze.ads_*`      -- ads_meta_*, ads_tiktok_*, ads_google_*
+FROM `{project}.bronze.ads_*`      -- ads_meta_*, ads_tiktok_*, ads_google_*
 WHERE {bronze_days};
 
 -- 2. Duplicated keys must be 0, like df.duplicated(KHOA).sum() == 0 (MERGE also needs 1 row per key)
@@ -39,14 +40,14 @@ ASSERT (
 ) = 0 AS 'silver.ads_stag_unified: duplicated keys (report_date, platform, ad_id, country_code) in bronze';
 
 -- 3. First run only: an empty table with new_rows' columns
-CREATE TABLE IF NOT EXISTS `potent-cedar-502509-i1.silver.ads_stag_unified`
+CREATE TABLE IF NOT EXISTS `{project}.silver.ads_stag_unified`
 PARTITION BY report_date
 CLUSTER BY platform, campaign_id
 AS SELECT * FROM new_rows WHERE FALSE;
 
 -- 4. MERGE: same key -> update the numbers, new key -> insert,
 --    key of these days no longer in bronze -> delete (other days are not touched)
-MERGE `potent-cedar-502509-i1.silver.ads_stag_unified` t
+MERGE `{project}.silver.ads_stag_unified` t
 USING new_rows s
 ON  t.report_date = s.report_date
 AND t.platform = s.platform
@@ -74,7 +75,7 @@ WHEN NOT MATCHED BY SOURCE AND {run_days} THEN
     DELETE;
 
 -- 5. Check: silver's rows for these days = bronze's rows for these days
-ASSERT (SELECT COUNT(*) FROM `potent-cedar-502509-i1.silver.ads_stag_unified` WHERE {run_days})
+ASSERT (SELECT COUNT(*) FROM `{project}.silver.ads_stag_unified` WHERE {run_days})
      = (SELECT COUNT(*) FROM new_rows)
   AS 'silver.ads_stag_unified: rows of this run differ from bronze after MERGE';
 
@@ -85,7 +86,7 @@ SELECT
     COUNT(*) - COUNT(DISTINCT FORMAT('%t|%s|%s', report_date, ad_id, country_code)) AS duplicated_keys,
     MIN(report_date) AS since,
     MAX(report_date) AS until
-FROM `potent-cedar-502509-i1.silver.ads_stag_unified`
+FROM `{project}.silver.ads_stag_unified`
 WHERE {run_days}
 GROUP BY platform
 ORDER BY platform;

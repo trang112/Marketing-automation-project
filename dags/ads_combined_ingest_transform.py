@@ -79,7 +79,8 @@ TOTALS = {
 
 
 def run_filters(sql, run_dates):
-    """Put this run's days into a silver / gold SQL file, per platform:
+    """Put our project and this run's days into a silver / gold SQL file, per platform:
+    {project}    : PROJECT_ID (GCP_PROJECT_ID in .env)
     {bronze_days}: _TABLE_SUFFIX BETWEEN 'meta_20261213' AND 'meta_20261219' OR ...   (bronze.ads_*)
     {run_days}   : (report_date BETWEEN '2026-12-13' AND '2026-12-19' AND
                     ((platform = 'meta' AND report_date BETWEEN '2026-12-13' AND '2026-12-19') OR ...))
@@ -93,7 +94,8 @@ def run_filters(sql, run_dates):
         bronze_days.append(f"_TABLE_SUFFIX BETWEEN '{platform}_{days[0].replace('-', '')}' "
                            f"AND '{platform}_{days[-1].replace('-', '')}'")
         run_days.append(f"(platform = '{platform}' AND report_date BETWEEN '{days[0]}' AND '{days[-1]}')")
-    return (sql.replace("{bronze_days}", "(" + " OR ".join(bronze_days) + ")")
+    return (sql.replace("{project}", PROJECT_ID)
+               .replace("{bronze_days}", "(" + " OR ".join(bronze_days) + ")")
                .replace("{run_days}", f"(report_date BETWEEN '{since}' AND '{until}' AND ("
                                       + " OR ".join(run_days) + "))")
                .replace("{since}", since)
