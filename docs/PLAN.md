@@ -23,7 +23,7 @@ Ký hiệu: ✅ xong · ⏳ đang làm / chờ đủ ngày · ❌ chưa làm · 
 | `cost_monitoring` (chi phí BigQuery theo ngày / DAG) | ✅ | DAG `ops_monitoring` → `ops.cost_monitoring` |
 | Data contract: gold có số trước 08:30 | ✅ | DAG `ops_monitoring` (08:30) → `ops.gold_sla`, trễ thì Discord ❌ |
 | Alert Discord | ✅ | `dags/notify/discord.py` |
-| VM thứ 2: Prometheus + Grafana, 3 dashboard (VM, container, pipeline + chi phí) | ❌ | Làm sau tuần vận hành |
+| VM thứ 2: Prometheus + Grafana, dashboard (VM + container, pipeline + chi phí), alert Discord | ✅ | `monitoring/`, VM `monitoring-grafana` (23/12), README mục 7 |
 
 ## 3. Super Hard
 
@@ -52,6 +52,6 @@ Ký hiệu: ✅ xong · ⏳ đang làm / chờ đủ ngày · ❌ chưa làm · 
 
 1. 21/12 → 27/12: mỗi ngày 09:00 ghi `docs/ops_journal.md` (xem DAG, đối soát, nhật ký).
 2. 21/12: xoá các bảng cũ `gold.event_*_YYYYMMDD` sau khi DAG Firebase chạy xanh với code mới.
-3. VM monitoring: Prometheus + Grafana, 3 dashboard, alert.
+3. ~~VM monitoring: Prometheus + Grafana, 3 dashboard, alert.~~ ✅ 23/12
 4. Dashboard Power BI Service + trang Insight.
 5. Sau 27/12: sơ đồ kiến trúc, ảnh minh chứng, 5 bài học, nộp file Word.

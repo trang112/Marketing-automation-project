@@ -60,6 +60,17 @@ The gold tables answer marketing questions: daily ad spend, performance of each 
 | **ops**: monitoring | `cost_monitoring`: BigQuery GB billed and cost per day × DAG × task. `gold_sla`: the data contract check of each day | (same tables) |
 | **gold**: ready for analysis | `fact_campaign`, `fact_adset`, `fact_ad`: 1 row = 1 entity × 1 day × 1 country (`fact_ad` has the same grain as silver); segments from the naming convention: `geo_region`, `campaign_objective` (all 3), `audience_type` (adset, ad), `creative_type` (ad). Partitioned by `report_date`; each run replaces only its days | `event_<name>`: one table per event (25), only that event's columns, short column names, partitioned by `table_date` (the source table's day) |
 
+**Two VMs** (Google Cloud, `asia-southeast1-c`): the pipeline runs on VM1; a second VM watches it from outside (section 7).
+
+```
+ VM1 marketing-automation-etl (e2-standard-2)         VM2 monitoring-grafana (e2-small)
+┌──────────────────────────────────────────┐        ┌──────────────────────────────────────┐
+│ Airflow (7 containers) ──► BigQuery      │        │ Prometheus (reads every 15 s)         │
+│ node-exporter :9100  (whole VM)          │◄───────│ Grafana: 2 dashboards + 5 alerts ─────┼──► Discord #monitoring
+│ cAdvisor      :8088  (each container)    │internal│   └─ reads ops.* in BigQuery          │
+└──────────────────────────────────────────┘   IP   └──────────────────────────────────────┘
+```
+
 ## 3. Folder structure
 
 ```
@@ -88,6 +99,12 @@ big_project_2/
 ├── .github/workflows/
 │   ├── ci.yml                             # PR into main: no secret in git, image builds, DAGs import
 │   └── cd.yml                             # merge into main: CI again, then deploy to the VM over SSH
+├── monitoring/                            # VM2: Prometheus + Grafana (section 7), details in monitoring/README.md
+│   ├── docker-compose.yaml                #   VM2: Prometheus and Grafana, on 127.0.0.1 only
+│   ├── exporters/docker-compose.yaml      #   VM1: node-exporter and cAdvisor (own compose project)
+│   ├── prometheus/prometheus.yml          #   what Prometheus reads, every 15 s
+│   ├── grafana/provisioning/              #   data sources, dashboards (JSON) and alerts, loaded at start-up
+│   └── tools/gen_grafana_*.py             #   write the dashboard JSON files (dashboards as code)
 ├── ci/check_dags.py                       # DAG check used by CI and after each deploy
 ├── docs/PLAN.md                           # progress per assignment level
 ├── docs/ops_journal.md                    # 7-day ops journal, Ads Manager reconciliation, incident reports
@@ -198,9 +215,51 @@ All DAGs use Vietnam time (`Asia/Ho_Chi_Minh`) and share these settings: `catchu
 - **Failure:** once retries are spent, `alert_failure` posts `❌ <dag> / <task> failed` with the error to Discord.
 - **Success:** `notify_done` posts ✅ with bronze rows per platform, API account totals = bronze (ads), silver rows (and duplicated keys = 0), and the gold-vs-silver comparison.
 
-## 7. Runbook
+## 7. Monitoring (Prometheus + Grafana)
 
-What to do when Discord shows ❌ or ⚠️, or a task is red in Airflow. Every write is idempotent (`WRITE_TRUNCATE`, `MERGE`, `DELETE + INSERT` in a transaction), so running a task again never adds rows twice. A new kind of problem: add a row here and write an incident report in [docs/ops_journal.md](docs/ops_journal.md).
+The checks in section 6 run inside Airflow: if Airflow or its VM is down, nobody posts anything. So a second VM watches VM1 from outside. Details and commands: [monitoring/README.md](monitoring/README.md).
+
+| Part | Runs on | What it does |
+|---|---|---|
+| node-exporter | VM1, internal IP, port 9100 | Numbers of the whole VM: CPU, RAM, disk, load, uptime |
+| cAdvisor | VM1, internal IP, port 8088 | RAM and CPU of each Docker container |
+| Prometheus | VM2, `127.0.0.1:9090` | Reads both exporters every 15 seconds over the internal IP, keeps 15 days |
+| Grafana | VM2, `127.0.0.1:3000` | 2 dashboards and 5 alerts; reads Prometheus and BigQuery (`ops.*`) |
+
+On VM1 the exporters are a separate compose project (`monitoring/exporters/`): CD (`docker compose up --remove-orphans` in the repo root) never touches them, and starting or stopping them never restarts Airflow.
+
+**Dashboards** (folder *Data Platform*, built from JSON in the repo, not by clicking):
+
+| Dashboard | Source | Shows |
+|---|---|---|
+| VM & Containers | Prometheus | CPU, RAM, disk, load and uptime of VM1, exporters UP/DOWN, RAM and CPU per container (`scheduler`, `worker`, `postgres`, ...) |
+| Pipeline & BigQuery cost | BigQuery `ops.gold_sla`, `ops.cost_monitoring` | Sources on time today (x/4), data contract per day × source, last ops check, GB billed yesterday and over 30 days, cost, GB per day and DAG, top tasks by GB |
+
+**Alerts**, sent to a separate Discord channel (not the DAG channel), repeated every 4 hours while they fire:
+
+| Alert | Fires when | Checked |
+|---|---|---|
+| VM1 unreachable | node-exporter or cAdvisor does not answer for 5 min | every minute |
+| VM1 disk above 80% | for 10 min | every minute |
+| VM1 RAM above 90% | for 10 min | every minute |
+| Airflow container stopped | fewer than 7 running Airflow containers for 5 min (counted by name, `airflow-init` left out) | every minute |
+| Gold not on time today | after 09:00 VN, fewer than 4 sources on time in `ops.gold_sla` today: Airflow did not run `ops_monitoring` | every hour (one small BigQuery query) |
+
+Gold lateness and BigQuery cost are already reported by `ops_monitoring` in the DAG channel; the last alert covers what the DAG cannot report: Airflow not running at all.
+
+**Open Grafana** (no port is open to the internet), then http://localhost:3000:
+```bash
+ssh -i ~/.ssh/<key> -N -L 3000:localhost:3000 -L 9090:localhost:9090 <vm2_user>@<vm2_ip>
+```
+
+**Update VM2:** CD deploys VM1 only. After a merge that changes `monitoring/`:
+```bash
+cd ~/Marketing-automation-project && git pull && cd monitoring && docker compose up -d && docker compose restart grafana
+```
+
+## 8. Runbook
+
+What to do when Discord shows ❌ or ⚠️ (DAG channel) or 🔴 (Grafana, monitoring channel), or a task is red in Airflow. Every write is idempotent (`WRITE_TRUNCATE`, `MERGE`, `DELETE + INSERT` in a transaction), so running a task again never adds rows twice. A new kind of problem: add a row here and write an incident report in [docs/ops_journal.md](docs/ops_journal.md).
 
 | Signal | Usual cause | What to do |
 |---|---|---|
@@ -221,12 +280,17 @@ What to do when Discord shows ❌ or ⚠️, or a task is red in Airflow. Every 
 | CD red: `check_dags.py` | A DAG file fails to import on the VM | The CD log shows the error. Fix it in a new PR |
 | Tasks fail with `No space left on device` | Old Docker images or task logs fill the 30 GB disk | `docker image prune -f`; delete old folders in `logs/` |
 | No Discord message at all | `DISCORD_WEBHOOKS` missing or wrong in `.env` | The task log shows `Discord send failed` or `no DISCORD_WEBHOOKS`. Fix `.env` |
+| 🔴 Grafana *VM1 unreachable* | VM1 stopped or rebooting, or an exporter container stopped | GCP Console: is VM1 running? Start it. If VM1 is up: `cd ~/Marketing-automation-project/monitoring/exporters && docker compose up -d` |
+| 🔴 Grafana *VM1 disk above 80%* | Airflow task logs or old Docker images | Same as `No space left on device` above, before it happens |
+| 🔴 Grafana *VM1 RAM above 90%* | A heavy task, or a container that keeps growing | Dashboard *VM & Containers* → *RAM per container* shows which one. Restart that container outside 07:20–08:30 |
+| 🔴 Grafana *Airflow container stopped* | A container crashed, or a deploy is stuck | `docker compose ps` on VM1, `docker compose logs <service>`, then `docker compose up -d` |
+| 🔴 Grafana *Gold not on time today* | Airflow did not run: VM1 down, scheduler stopped, or the DAGs are paused | Check the alerts above first. Then the Airflow UI: unpause, Clear the failed tasks. Write an incident report |
 
 **Run a task again:** Airflow UI → the DAG run → the task → **Clear**, with *Downstream* ticked.
 **Backfill a date range:** **Trigger DAG** with `run_date_from` / `run_date_to` (see section 5).
 Write every manual trigger and its reason in the ops journal: the 7 days must be scheduled runs.
 
-## 8. Setup and run
+## 9. Setup and run
 
 **Requirements:** Docker and Docker Compose; a service account with BigQuery access to our project and read access to the instructor's GA4 dataset; tokens for the 3 Ads APIs; a Discord webhook.
 
@@ -255,7 +319,7 @@ cd dags && python3 -m extract_ads.ads_meta                                      
 cd dags && python3 -m notify.discord                                               # send a test Discord message
 ```
 
-## 9. CI/CD (GitHub Actions)
+## 10. CI/CD (GitHub Actions)
 
 ```
 feature branch ── PR into main ──> CI ──(review, Rebase and merge)──> main ──> CD: CI again ──> deploy to VM
@@ -283,14 +347,14 @@ docker compose exec -T airflow-scheduler python /opt/big_project_2/ci/check_dags
 
 **Repository secrets** (Settings > Secrets and variables > Actions): `VM_HOST` (the VM's static IP), `VM_USER` (the VM's Linux user), `VM_SSH_KEY` (private key of a key pair used only for deploys; its public key is in the VM's `~/.ssh/authorized_keys`). `.env` and `credentials/` are never sent by CI/CD: they stay on the VM.
 
-## 10. Security
+## 11. Security
 
 **Secrets**
-- **Never commit** `.env`, `credentials/`, keys or tokens. They are in `.gitignore`, together with the API sample JSON files (`meta_insights.json` holds a real token in `paging.next`). The CI job `no-secrets` fails a PR that tracks one of these files or holds a webhook URL, a service account key or a token (section 9).
+- **Never commit** `.env`, `credentials/`, keys or tokens. They are in `.gitignore`, together with the API sample JSON files (`meta_insights.json` holds a real token in `paging.next`). The CI job `no-secrets` fails a PR that tracks one of these files or holds a webhook URL, a service account key or a token (section 10).
 - On the VM, `.env` and the service account key are readable by their owner only (`chmod 600`). `.dockerignore` keeps them out of the Docker image: the containers read them from the mounted folder (the key read-only).
 - The code **never prints a token's value**, only its length, e.g. `META_ACCESS_TOKEN: OK (with 48 characters)`. Meta's `paging.next` URL holds the token, so `send()` prints URLs without their query string.
-- The Discord webhook is a secret too; it lives only in `.env`.
-- CI/CD never sees `.env` or the key. GitHub only holds the deploy secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY` (section 9).
+- The Discord webhook is a secret too; it lives only in `.env`. The monitoring channel's webhook and the Grafana admin password live only in `monitoring/.env` on VM2 (`chmod 600`).
+- CI/CD never sees `.env` or the key. GitHub only holds the deploy secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY` (section 10).
 
 **Access to the VM and the Airflow UI**
 - SSH accepts keys only (password login is off).
@@ -299,12 +363,14 @@ docker compose exec -T airflow-scheduler python /opt/big_project_2/ci/check_dags
   ssh -i ~/.ssh/<key> -N -L 8082:localhost:${AIRFLOW_PORT} <vm_user>@<vm_ip>
   ```
 - Only the TCP ports in use reach the VM: SSH and the UI port (limited as above). Unused default rules such as RDP (3389) are deleted.
+- **VM2 (monitoring)**: only SSH (keys only, password login off) listens on a public port. Grafana (3000) and Prometheus (9090) listen on `127.0.0.1`, opened through an SSH tunnel (section 7). The exporters on VM1 listen on VM1's internal IP only, and no firewall rule opens 9100 or 8088 to the internet.
 
 **Least privilege**
 - The pipeline's service account has 3 BigQuery roles on our project and nothing else: *BigQuery Data Editor* (write tables), *BigQuery Job User* (run queries), *BigQuery Resource Viewer* (read its own job history for `ops_monitoring`).
+- Grafana on VM2 uses **no key file**: VM2 runs with its own service account `grafana-reader` attached (*BigQuery Data Viewer* + *BigQuery Job User*: read and query, never write), and Grafana gets a token that lives 1 hour from the VM's metadata server (`authenticationType: gce`).
 - **No table is ever written to the instructor's project.** The source project is read only: its name appears only as the `FROM` of the bronze copy (`{source}` in [bronze.firebase_extract.sql](dags/sql/bronze.firebase_extract.sql)); every write goes to `{project}` = `GCP_PROJECT_ID`.
 
-## 11. BigQuery cost
+## 12. BigQuery cost
 
 Every query carries the labels `dag` and `task`. Each morning `ops_monitoring` reads the service account's job history (`INFORMATION_SCHEMA.JOBS_BY_USER`, needs the role *BigQuery Resource Viewer*) and writes GB billed and cost (6.25 USD per TiB) per day × DAG × task to `ops.cost_monitoring`. Discord shows yesterday's total, with ⚠️ above 30 GB in a day (the 1 TB free tier spread over 31 days). Estimate per run:
 
@@ -316,10 +382,12 @@ Every query carries the labels `dag` and `task`. Each morning `ops_monitoring` r
 
 Measured in `ops.cost_monitoring` (13/12 → 19/12): about 3.9 GB per day, so about 120 GB per month, inside the 1 TB free tier.
 
-## 12. Known limitations
+## 13. Known limitations
 
 - **GA4 only has Candy Crush Saga, and only United States users.** Any analysis joining ads with GA4 applies to this game only.
 - **GA4 campaign names** (`GA_CandyCrushSaga_...`, `FB_CandyCrushSaga_...`) **do not match** the Ads API campaign names (`BBS_...`). Ads and GA4 are different games with no shared campaign or install, so ROAS D7 per campaign and an Ads vs GA4 revenue comparison would not mean anything: they are not built.
 - **Bronze keeps more days than the GA4 source**, which keeps only about 30 days. Do not compare total rows of bronze with the source; compare per day only.
 - **The latest ads day can be incomplete**, e.g. Google's latest day had 373 rows while other days had 375. The next day's run fetches that day again.
 - **The GA4 source replays one week of data with shifted dates.** About 80% of users come back exactly 7 days later, and `user_first_touch_timestamp` moves by 7 days too, so D7 retention (72%) is far above D1 (4%). Retention and LTV on the dashboard show the method, not real player behaviour.
+- **CD deploys VM1 only.** After a merge that changes `monitoring/`, VM2 is updated by hand (`git pull`, section 7).
+- **Nothing watches VM2 itself.** If VM2 stops, Grafana alerts stop too. The DAG channel still gets its daily messages from VM1, so a morning with DAG messages but a broken Grafana tunnel means: check VM2 in the GCP Console.
