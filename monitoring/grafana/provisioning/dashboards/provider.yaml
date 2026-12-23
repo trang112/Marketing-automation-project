@@ -1,0 +1,9 @@
+# Grafana loads every .json file in json/ as a dashboard, in the folder "Data Platform".
+apiVersion: 1
+providers:
+  - name: big-project-2
+    folder: Data Platform
+    type: file
+    allowUiUpdates: true   # UI edits are allowed for trying things; to keep one, export the JSON over the file
+    options:
+      path: /etc/grafana/provisioning/dashboards/json

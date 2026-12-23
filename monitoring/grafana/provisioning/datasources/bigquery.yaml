@@ -1,0 +1,14 @@
+# Grafana reads this file at start-up and creates the BigQuery data source.
+# authenticationType gce: Grafana gets a short-lived token from VM2's metadata server,
+# for the service account attached to VM2 (grafana-reader: BigQuery Data Viewer + Job User).
+# No key file anywhere. This only works when Grafana runs on a GCP VM.
+apiVersion: 1
+datasources:
+  - name: BigQuery
+    uid: bigquery
+    type: grafana-bigquery-datasource
+    access: proxy
+    jsonData:
+      authenticationType: gce
+      defaultProject: $GCP_PROJECT_ID   # from .env
+      processingLocation: US            # our datasets live in the US
