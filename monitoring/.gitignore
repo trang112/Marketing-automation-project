@@ -1,0 +1,6 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+# No key file is needed (BigQuery uses the VM's service account); block the folder anyway
+grafana/secrets/

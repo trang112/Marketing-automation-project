@@ -1,0 +1,21 @@
+# Where Grafana alerts go: the Discord channel for monitoring (not the Airflow DAG channel).
+# The webhook URL comes from .env (DISCORD_WEBHOOK_URL), never from this file.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: discord-monitoring
+    receivers:
+      - uid: discord-monitoring
+        type: discord
+        settings:
+          url: $DISCORD_WEBHOOK_URL
+          use_discord_username: false
+
+# Every alert goes to that contact point. Same alert again after 4 hours if it is still firing.
+policies:
+  - orgId: 1
+    receiver: discord-monitoring
+    group_by: ['alertname']
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h

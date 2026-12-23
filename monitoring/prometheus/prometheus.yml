@@ -1,0 +1,30 @@
+# Prometheus reads ("scrapes") every exporter every 15 seconds.
+#
+# Targets use VM1's internal IP (10.148.0.5): traffic stays inside the GCP network,
+# the exporter ports are never open to the internet.
+# To watch another VM: run the exporters there, add its target below,
+# then `docker compose restart prometheus`.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # node-exporter: the whole VM (CPU, RAM, disk, load). Port 9100.
+  - job_name: node
+    static_configs:
+      - targets: ['10.148.0.5:9100']
+        labels: { vm: airflow }
+      # Another VM, for example:
+      # - targets: ['10.148.0.9:9100']
+      #   labels: { vm: kafka }
+
+  # cAdvisor: each Docker container. Port 8088 (8081 is the Airflow UI).
+  - job_name: cadvisor
+    static_configs:
+      - targets: ['10.148.0.5:8088']
+        labels: { vm: airflow }

@@ -1,0 +1,10 @@
+# Grafana reads this file at start-up and creates the Prometheus data source (no clicking).
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    jsonData:
+      timeInterval: 15s   # same as scrape_interval in prometheus.yml

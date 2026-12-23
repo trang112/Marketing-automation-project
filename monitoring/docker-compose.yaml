@@ -1,0 +1,50 @@
+# Monitoring stack for VM2 (monitoring-grafana): Prometheus (stores the numbers) + Grafana (draws them).
+# It runs on its own VM, not next to Airflow:
+#   - if Airflow or VM1 restarts, Grafana stays up and shows what happened;
+#   - one Grafana can watch more VMs later: add a target in prometheus/prometheus.yml.
+#
+# VM1 (Airflow) only runs the exporters: see exporters/docker-compose.yaml.
+---
+name: monitoring
+
+services:
+  # Prometheus: reads every exporter every 15 seconds, keeps 15 days of history.
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      # Local only. Targets page: http://localhost:9090/targets through an SSH tunnel.
+      - "127.0.0.1:9090:9090"
+    restart: always
+
+  # Grafana: data sources and dashboards are created from ./grafana/provisioning
+  # (dashboards as code), no clicking needed.
+  grafana:
+    image: grafana/grafana:13.2.4
+    ports:
+      # Local only. Open it through an SSH tunnel, never open port 3000 to the internet.
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Missing GRAFANA_ADMIN_PASSWORD in .env}
+      GF_INSTALL_PLUGINS: grafana-bigquery-datasource
+      # Used by grafana/provisioning/datasources/bigquery.yaml
+      GCP_PROJECT_ID: ${GCP_PROJECT_ID:?Missing GCP_PROJECT_ID in .env}
+      # Used by grafana/provisioning/alerting/contact_points.yaml
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:?Missing DISCORD_WEBHOOK_URL in .env}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      # No key file: BigQuery uses the service account attached to VM2 (authenticationType gce).
+    depends_on:
+      - prometheus
+    restart: always
+
+volumes:
+  prometheus-data:
+  grafana-data:

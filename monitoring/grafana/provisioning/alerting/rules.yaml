@@ -1,0 +1,167 @@
+# Grafana alert rules, sent to Discord (contact_points.yaml).
+#
+# Each rule has the same 3 steps:
+#   A = the query (Prometheus or BigQuery)
+#   B = reduce: keep the last value of each series
+#   C = threshold: fire when B crosses the limit
+# "for" = how long C must stay true before Discord gets a message (avoids alerts on a short spike).
+#
+# Gold SLA and BigQuery cost are already checked by the ops_monitoring DAG at 08:30.
+# The pipeline rule below covers what the DAG cannot report: Airflow not running at all.
+apiVersion: 1
+groups:
+  # ---------------------------------------------------------------- VM1 health, every minute
+  - orgId: 1
+    name: vm1-health
+    folder: Data Platform
+    interval: 1m
+    rules:
+      - uid: vm1-exporter-down
+        title: VM1 unreachable (exporter down)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: 'up{job=~"node|cadvisor"}', instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions: [{ evaluator: { type: lt, params: [1] } }]
+        for: 5m
+        noDataState: Alerting
+        execErrState: Alerting
+        labels: { severity: critical }
+        annotations:
+          summary: 'VM1 (Airflow) does not answer on {{ $labels.job }} for 5 minutes: VM stopped, or the exporter container is down.'
+
+      - uid: vm1-disk-high
+        title: VM1 disk above 80%
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 'max(100 - 100 * node_filesystem_avail_bytes{fstype=~"ext4|xfs|btrfs"} / node_filesystem_size_bytes{fstype=~"ext4|xfs|btrfs"})'
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions: [{ evaluator: { type: gt, params: [80] } }]
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: 'VM1 disk is {{ humanize $values.B.Value }}% full: clean Airflow logs or old Docker images.'
+
+      - uid: vm1-ram-high
+        title: VM1 RAM above 90%
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: '100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)'
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions: [{ evaluator: { type: gt, params: [90] } }]
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: 'VM1 RAM is {{ humanize $values.B.Value }}% used for 10 minutes: containers may be OOM killed.'
+
+      - uid: airflow-containers-missing
+        title: Airflow container stopped
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: 'count(container_memory_working_set_bytes{name=~"big-project-2-airflow-.*"})'
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions: [{ evaluator: { type: lt, params: [7] } }]
+        for: 5m
+        noDataState: OK          # no data = cAdvisor down, already covered by vm1-exporter-down
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: 'Only {{ humanize $values.B.Value }} of 7 Airflow containers are running on VM1 for 5 minutes.'
+
+  # ---------------------------------------------------------------- Pipeline, every hour (BigQuery)
+  - orgId: 1
+    name: pipeline
+    folder: Data Platform
+    interval: 1h               # one small BigQuery query per hour (~10 MB billed)
+    rules:
+      - uid: gold-sla-missing
+        title: Gold not on time today (Airflow silent?)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: bigquery
+            model:
+              refId: A
+              rawQuery: true
+              editorMode: code
+              format: 1
+              location: US
+              # Before 09:00 VN: report 4 (nothing to check yet). After: sources on time today.
+              rawSql: |
+                SELECT IF(EXTRACT(HOUR FROM CURRENT_DATETIME('Asia/Ho_Chi_Minh')) < 9, 4, COUNTIF(on_time)) AS sources_on_time
+                FROM `ops.gold_sla`
+                WHERE check_date = CURRENT_DATE('Asia/Ho_Chi_Minh')
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions: [{ evaluator: { type: lt, params: [4] } }]
+        for: 0s
+        noDataState: Alerting
+        execErrState: Alerting
+        labels: { severity: critical }
+        annotations:
+          summary: 'After 09:00 only {{ humanize $values.B.Value }} of 4 sources are on time in ops.gold_sla today. If it is 0, ops_monitoring did not run: check that Airflow is up.'

@@ -1,0 +1,47 @@
+# Exporters for VM1 (marketing-automation-etl, the Airflow VM).
+# They only expose numbers; Prometheus on VM2 comes and reads them every 15 seconds.
+#
+# A separate compose project ("exporters"): starting or stopping it never restarts Airflow,
+# and the CD job (docker compose up --remove-orphans in the repo root) never touches it.
+#
+# Run on VM1:  cd monitoring/exporters && docker compose up -d
+#
+# Ports listen on VM1's internal IP only (10.148.0.5): VM2 can reach them,
+# the internet cannot (and the firewall has no rule for 9100 / 8088 anyway).
+---
+name: exporters
+
+services:
+  # node-exporter: the whole VM (CPU, RAM, disk, load, uptime).
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    command:
+      - --path.rootfs=/host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    ports:
+      - "10.148.0.5:9100:9100"
+    mem_limit: 128m   # never take RAM from Airflow
+    restart: always
+
+  # cAdvisor: RAM and CPU of each Docker container.
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    command:
+      - --docker_only=true            # Docker containers only, not every system process
+      - --housekeeping_interval=15s   # same rhythm as Prometheus
+      - --store_container_labels=false
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "10.148.0.5:8088:8080"   # 8081 is the Airflow UI
+    mem_limit: 256m
+    restart: always
