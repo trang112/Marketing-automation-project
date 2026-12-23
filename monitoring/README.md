@@ -34,7 +34,7 @@ VM1 marketing-automation-etl (Airflow)          VM2 monitoring-grafana
 | VM1 unreachable | node-exporter or cAdvisor does not answer for 5 min (VM stopped or exporter down) | every minute |
 | VM1 disk above 80% | for 10 min | every minute |
 | VM1 RAM above 90% | for 10 min | every minute |
-| Airflow container stopped | fewer than 7 `big-project-2-airflow-*` containers for 5 min | every minute |
+| Airflow container stopped | fewer than 7 running `big-project-2-airflow-*` containers for 5 min (counted by name, `airflow-init` left out) | every minute |
 | Gold not on time today | after 09:00 VN, fewer than 4 sources on time in `ops.gold_sla` today | every hour (BigQuery) |
 
 Gold lateness and BigQuery cost are already reported by the `ops_monitoring` DAG in the Airflow channel.
