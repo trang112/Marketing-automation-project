@@ -107,7 +107,9 @@ groups:
             model:
               refId: A
               instant: true
-              expr: 'count(container_memory_working_set_bytes{name=~"big-project-2-airflow-.*"})'
+              # Count names, not series: during a deploy the old and new container share a name.
+              # airflow-init is left out: it runs once per deploy, exits, and cAdvisor still shows it for a few minutes.
+              expr: 'count(count by (name) (container_memory_working_set_bytes{name=~"big-project-2-airflow-.*", name!~".*-airflow-init-.*"}))'
           - refId: B
             datasourceUid: __expr__
             model: { refId: B, type: reduce, expression: A, reducer: last }
