@@ -1,57 +1,57 @@
-# Big Project 2: Tiến độ theo cấp (mục tiêu: Super Hard)
+# Big Project 2: Progress by level (target: Super Hard)
 
-Kiến trúc, cách chạy và các check: xem [README.md](../README.md). File này chỉ theo dõi **đã làm gì, còn thiếu gì** so với đề bài.
+Architecture, how to run and the checks: see [README.md](../README.md). This file only tracks **what is done and what is still missing** against the assignment.
 
-Ký hiệu: ✅ xong · ⏳ đang làm / chờ đủ ngày · ❌ chưa làm · ➖ bỏ qua (có lý do)
+Legend: ✅ done · ⏳ in progress / waiting for enough days · ❌ not done · ➖ skipped (with a reason)
 
 ## 1. Normal
 
-| Yêu cầu | Trạng thái | Ở đâu |
+| Requirement | Status | Where |
 |---|---|---|
-| 3 nguồn Ads (Meta, TikTok, Google) + toàn bộ event GA4 quan trọng | ✅ | `dags/extract_ads/`, 25 event trong `dags/sql/candycrushsaga_event_table.json` |
+| 3 Ads sources (Meta, TikTok, Google) + all important GA4 events | ✅ | `dags/extract_ads/`, 25 events in `dags/sql/candycrushsaga_event_table.json` |
 | Medallion bronze / silver / gold | ✅ | `dags/sql/` |
-| Chạy lại cửa sổ ngày gần nhất + staging + MERGE | ✅ | Mỗi lần chạy lấy lại 7 ngày (đề: D-3). Silver ads: bảng tạm + MERGE. Gold: DELETE + INSERT trong transaction |
-| Task kiểm tra chất lượng dữ liệu | ✅ | `check_rows`, `check_api`, các `ASSERT` trong SQL silver / gold |
-| Retry / backoff đúng 3 kiểu báo lỗi của 3 API | ✅ | `send()` trong `dags/extract_ads/common.py` + rate limit riêng của từng nền tảng |
-| CI/CD GitHub Actions, SSH vào VM | ✅ | `.github/workflows/ci.yml`, `cd.yml` |
-| Nhật ký vận hành + đối soát Ads Manager hằng ngày | ⏳ | `docs/ops_journal.md`, 21/12 → 27/12 |
+| Reload the most recent day window + staging + MERGE | ✅ | Each run reloads 7 days (assignment: D-3). Silver ads: temp table + MERGE. Gold: DELETE + INSERT in a transaction |
+| Data quality check tasks | ✅ | `check_rows`, `check_api`, the `ASSERT`s in the silver / gold SQL |
+| Retry / backoff for the 3 error styles of the 3 APIs | ✅ | `send()` in `dags/extract_ads/common.py` + each platform's own rate limit |
+| CI/CD GitHub Actions, SSH into the VM | ✅ | `.github/workflows/ci.yml`, `cd.yml` |
+| Daily operations journal + Ads Manager reconciliation | ✅ | `docs/ops_journal.md`, 21/12 → 27/12 |
 
 ## 2. Hard
 
-| Yêu cầu | Trạng thái | Ở đâu |
+| Requirement | Status | Where |
 |---|---|---|
-| `cost_monitoring` (chi phí BigQuery theo ngày / DAG) | ✅ | DAG `ops_monitoring` → `ops.cost_monitoring` |
-| Data contract: gold có số trước 08:30 | ✅ | DAG `ops_monitoring` (08:30) → `ops.gold_sla`, trễ thì Discord ❌ |
-| Alert Discord | ✅ | `dags/notify/discord.py` |
-| VM thứ 2: Prometheus + Grafana, dashboard (VM + container, pipeline + chi phí), alert Discord | ✅ | `monitoring/`, VM `monitoring-grafana` (23/12), README mục 7 |
+| `cost_monitoring` (BigQuery cost per day / DAG) | ✅ | DAG `ops_monitoring` → `ops.cost_monitoring` |
+| Data contract: gold has the numbers before 08:30 | ✅ | DAG `ops_monitoring` (08:30) → `ops.gold_sla`, Discord ❌ if late |
+| Discord alerts | ✅ | `dags/notify/discord.py` |
+| Second VM: Prometheus + Grafana, dashboards (VM + containers, pipeline + cost), Discord alerts | ✅ | `monitoring/`, VM `monitoring-grafana` (23/12), README section 7 |
 
 ## 3. Super Hard
 
-| Yêu cầu | Trạng thái | Ghi chú |
+| Requirement | Status | Notes |
 |---|---|---|
-| Dashboard kinh doanh + trang Insight | ⏳ | Power BI Service, chỉ đưa ảnh + link vào README |
-| ROAS D7 cohort, so sánh doanh thu 2 nguồn | ➖ | Campaign của Ads và GA4 là các game khác nhau, không nối được (không có CPI theo campaign), nên số ra không có ý nghĩa. Ghi rõ trong README mục "Known limitations" |
-| Serving API (điểm cộng) | ❌ | Không bắt buộc |
+| Business dashboard + Insight page | ⏳ | Power BI Service, only screenshots + link in the README |
+| ROAS D7 cohort, compare revenue of the 2 sources | ➖ | The Ads campaigns and GA4 are different games, they cannot be joined (no CPI per campaign), so the numbers would mean nothing. Explained in the README section "Known limitations" |
+| Serving API (bonus) | ❌ | Not required |
 
-## 4. Bắt buộc mọi cấp (minh chứng nộp bài)
+## 4. Required at every level (submission evidence)
 
-| Minh chứng | Trạng thái |
+| Evidence | Status |
 |---|---|
-| Repo không có secret trong lịch sử commit | ✅ |
-| 7 ngày liên tiếp DAG chạy thành công theo lịch | ⏳ 21/12 → 27/12 |
-| Bảng đối soát 7 ngày × 3 nền tảng với Ads Manager | ⏳ `docs/ops_journal.md` |
-| Nhật ký vận hành 7 ngày + incident report | ⏳ `docs/ops_journal.md` |
-| README có runbook | ✅ README mục "Runbook" |
-| Sơ đồ kiến trúc tự vẽ (không phải ASCII) | ❌ Sau tuần vận hành |
-| Ảnh: BigQuery, Airflow grid ≥ 7 ngày, VM + `docker compose ps`, GitHub Actions, CD + PR đã merge | ❌ Sau tuần vận hành |
-| Ảnh 3 dashboard Grafana + alert | ❌ Sau khi có VM monitoring |
-| Mục "Bài học rút ra" (5 điều) | ❌ Sau tuần vận hành |
-| Unit test (`tests/unit`) | ❌ Để sau |
+| No secrets in the repo's commit history | ✅ |
+| 7 days in a row of DAGs succeeding on schedule | ✅ 21/12 → 27/12 |
+| 7 days × 3 platforms reconciliation table with Ads Manager | ✅ `docs/ops_journal.md` |
+| 7-day operations journal + incident report | ✅ `docs/ops_journal.md` |
+| README has a runbook | ✅ README section "Runbook" |
+| Hand-drawn architecture diagram (not ASCII) | ❌ After the operations week |
+| Screenshots: BigQuery, Airflow grid ≥ 7 days, VM + `docker compose ps`, GitHub Actions, CD + merged PR | ❌ After the operations week |
+| Screenshots of the 3 Grafana dashboards + alerts | ❌ Once the monitoring VM exists |
+| "Lessons learned" section (5 points) | ❌ After the operations week |
+| Unit tests (`tests/unit`) | ❌ Later |
 
-## 5. Việc còn lại theo thứ tự
+## 5. Remaining work, in order
 
-1. 21/12 → 27/12: mỗi ngày 09:00 ghi `docs/ops_journal.md` (xem DAG, đối soát, nhật ký).
-2. 21/12: xoá các bảng cũ `gold.event_*_YYYYMMDD` sau khi DAG Firebase chạy xanh với code mới.
-3. ~~VM monitoring: Prometheus + Grafana, 3 dashboard, alert.~~ ✅ 23/12
-4. Dashboard Power BI Service + trang Insight.
-5. Sau 27/12: sơ đồ kiến trúc, ảnh minh chứng, 5 bài học, nộp file Word.
+1. ~~21/12 → 27/12: every day at 09:00, write `docs/ops_journal.md` (check DAGs, reconcile, journal).~~ ✅ 28/12
+2. ~~21/12: delete the old `gold.event_*_YYYYMMDD` tables after the Firebase DAG runs green with the new code.~~ ✅ 21/12
+3. ~~Monitoring VM: Prometheus + Grafana, 3 dashboards, alerts.~~ ✅ 23/12
+4. Power BI Service dashboard + Insight page.
+5. After 27/12: architecture diagram, evidence screenshots, 5 lessons, submit the Word file.
